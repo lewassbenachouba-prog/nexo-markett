@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexo Market — Comparateur Noël (12 Marchands)</title>
+  <style>
+    :root {
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #dc2626;
+      --brand-dark: #991b1b;
+      --gold: #facc15;
+      --ok: #15803d;
+      --border: #e2e8f0;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.34), transparent 40%),
+        radial-gradient(circle at 85% 12%, rgba(250, 204, 21, 0.26), transparent 36%),
+        radial-gradient(circle at 50% 85%, rgba(22, 163, 74, 0.32), transparent 48%),
+        linear-gradient(180deg, #071913 0%, #0d2b20 50%, #101b29 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button, input, select { font-family: inherit; }
+
+    .snow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      background-image:
+        radial-gradient(2.5px 2.5px at 12% 18%, rgba(255,255,255,0.88) 50%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 28% 58%, rgba(255,255,255,0.75) 50%, transparent 100%),
+        radial-gradient(2px 2px at 48% 12%, rgba(255,255,255,0.92) 50%, transparent 100%),
+        radial-gradient(3px 3px at 72% 42%, rgba(255,255,255,0.78) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 88% 76%, rgba(255,255,255,0.85) 50%, transparent 100%);
+      background-size: 400px 400px;
+      animation: snowfall 16s linear infinite;
+    }
+    @keyframes snowfall { from { background-position: 0 0; } to { background-position: 110px 800px; } }
+
+    .lights {
+      position: relative; z-index: 130; display: flex; justify-content: space-around;
+      padding: 0 10px 6px; background: #071913; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .bulb { width: 9px; height: 12px; border-radius: 50%; animation: blink 1.8s infinite alternate; }
+    .bulb:nth-child(3n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .bulb:nth-child(3n+2) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: .4s; }
+    .bulb:nth-child(3n)   { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: .8s; }
+    @keyframes blink { from { opacity: 0.45; } to { opacity: 1; } }
+
+    .topbar, .cat-strip, .hero, .layout, footer { position: relative; z-index: 2; }
+    .topbar {
+      background: rgba(7, 25, 19, 0.94); backdrop-filter: blur(8px); color: #fff;
+      padding: 12px 20px; position: sticky; top: 0; z-index: 120;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.22);
+    }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .logo { font-size: 24px; font-weight: 900; color: var(--gold); text-decoration: none; }
+    .search-form { flex: 1; min-width: 240px; display: flex; background: #fff; border-radius: 10px; overflow: hidden; }
+    .search-form input { flex: 1; border: 0; padding: 11px 14px; font-size: 14px; outline: none; }
+    .search-form button { border: 0; background: var(--gold); color: #0f172a; font-weight: 800; padding: 0 18px; cursor: pointer; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .feed-pill {
+      font-size: 11.5px; font-weight: 700; color: #fef3c7;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(250,204,21,0.3);
+      border-radius: 999px; padding: 6px 10px; white-space: nowrap;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .count-badge { background: var(--brand); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; margin-left: 4px; }
+
+    .cat-strip {
+      background: rgba(13, 43, 32, 0.94); padding: 9px 20px; display: flex; gap: 6px;
+      overflow-x: auto; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .cat-chip {
+      white-space: nowrap; border: 0; background: rgba(255,255,255,0.1); color: #fef3c7;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .cat-chip.active, .cat-chip:hover { background: var(--brand); color: #fff; }
+
+    .hero { max-width: 1440px; margin: 18px auto 0; padding: 0 20px; }
+    .hero-banner {
+      background:
+        linear-gradient(120deg, rgba(153, 27, 27, 0.84), rgba(20, 83, 45, 0.84)),
+        url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1400&q=80') center/cover;
+      color: #fff; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 18px;
+      padding: 26px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero-banner h1 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 34px); }
+    .hero-banner p { margin: 0; color: #fef3c7; font-size: 14px; max-width: 780px; }
+    .hero-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preset-btn {
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.16); color: #fff;
+      padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .preset-btn:hover { background: var(--gold); color: #0f172a; border-color: var(--gold); }
+
+    .layout {
+      max-width: 1440px; margin: 20px auto 50px; padding: 0 20px;
+      display: grid; grid-template-columns: 260px 1fr; gap: 20px; align-items: start;
+    }
+    .sidebar {
+      background: rgba(255, 255, 255, 0.97); border-radius: 16px; padding: 16px;
+      box-shadow: var(--shadow); position: sticky; top: 114px;
+    }
+    .sidebar h3 { margin: 0 0 8px; font-size: 14px; }
+    .filter-group { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .subcat-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 180px; overflow-y: auto; }
+    .sub-btn { border: 1px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 8px; font-size: 11px; cursor: pointer; }
+    .sub-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .toolbar {
+      background: rgba(255, 255, 255, 0.97); border-radius: 14px; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .toolbar select { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+      justify-content: space-between; box-shadow: var(--shadow); position: relative; transition: transform 0.15s;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .fav-btn {
+      position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.94); cursor: pointer; font-size: 15px;
+    }
+    .fav-btn.active { color: var(--brand); }
+
+    .thumb {
+      height: 188px; background: #f8fafc; overflow: hidden; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 8px; }
+
+    .card-body { padding: 12px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 8px; }
+    .meta { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .title { font-size: 13.5px; font-weight: 800; line-height: 1.35; cursor: pointer; }
+
+    .merchants { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .m-link {
+      font-size: 10.5px; font-weight: 800; text-align: center; padding: 5px 7px;
+      border-radius: 7px; text-decoration: none; color: #fff; background: #1e293b; flex: 1 1 auto;
+    }
+    .m-link:hover { filter: brightness(1.12); }
+
+    .card-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 6px; }
+    .add-btn { border: 0; background: #14532d; color: #fff; border-radius: 9px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .detail-btn { border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; justify-content: flex-end; }
+    .overlay.center { justify-content: center; align-items: center; padding: 16px; }
+    .overlay.open { display: flex; }
+    .drawer { width: min(440px, 100%); background: #fff; height: 100%; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .modal { width: min(800px, 100%); max-height: 90vh; background: #fff; border-radius: 18px; padding: 22px; overflow-y: auto; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
+    .gallery-main { height: 270px; border-radius: 12px; overflow: hidden; background: #f8fafc; padding: 12px; display:flex; align-items:center; justify-content:center; }
+    .gallery-main img { width: 100%; height: 100%; object-fit: contain; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 13px; }
+
+    .price-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .price-table th, .price-table td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    .price-table td:nth-child(2) { font-weight: 800; color: var(--brand-dark); }
+
+    footer { background: #071913; color: #fef3c7; padding: 26px 20px; text-align: center; font-size: 13px; border-top: 1px solid rgba(250, 204, 21, 0.2); }
+    @media (max-width: 960px) { .layout, .modal-grid { grid-template-columns: 1fr; } .sidebar { position: static; } }
+  </style>
+</head>
+<body>
+  <div class="snow"></div>
+  <div class="lights" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="logo" onclick="resetFilters(); return false;">🎄 Nexo.</a>
+      <form class="search-form" onsubmit="event.preventDefault(); render();">
+        <input id="q" type="search" placeholder="Rechercher LEGO City, Salomon, Nike, Dyson, AirPods..." oninput="render();">
+        <button type="submit">Chercher</button>
+      </form>
+      <div class="nav-actions">
+        <span class="feed-pill" id="feed-status">Flux en attente</span>
+        <button class="icon-btn" onclick="openFavs()">Favoris <span class="count-badge" id="fav-count">0</span></button>
+        <button class="icon-btn" onclick="openList()">Liste <span class="count-badge" id="list-count">0</span></button>
+      </div>
+    </div>
+  </header>
+  <nav class="cat-strip" id="cat-strip"></nav>
+  <section class="hero">
+    <div class="hero-banner">
+      <div>
+        <h1>🎅 Nexo Market — Fiches &amp; Flux Prix</h1>
+        <p><strong id="kpi-total">0</strong> articles avec description propre à chaque objet. Socle intégré + synchro auto sur <code>./prices.json</code> toutes les 15 min.</p>
+      </div>
+      <div class="hero-presets">
+        <button class="preset-btn" onclick="quickBrand('Salomon')">👟 Salomon</button>
+        <button class="preset-btn" onclick="quickBrand('LEGO')">🧱 LEGO</button>
+        <button class="preset-btn" onclick="quickBrand('Nike')">✓ Nike</button>
+        <button class="preset-btn" onclick="syncLivePrices()">↻ Rafraîchir flux</button>
+      </div>
+    </div>
+  </section>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="filter-group"><h3>Sous-catégories</h3><div class="subcat-list" id="subcat-list"></div></div>
+      <div class="filter-group"><h3>Marque</h3><select id="brand-select" onchange="render();" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:8px;"></select></div>
+      <button class="detail-btn" style="width:100%;" onclick="resetFilters()">Réinitialiser</button>
+    </aside>
+    <section>
+      <div class="toolbar">
+        <div><strong id="view-heading">Tous les produits</strong> <span id="result-count" style="color:var(--muted);font-size:13px;margin-left:8px;"></span></div>
+        <select id="sort-select" onchange="render();"><option value="default">Tri : Sélection</option><option value="alpha">Nom : A → Z</option></select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+  <div class="overlay" id="drawer-overlay" onclick="if(event.target===this)closeDrawer()">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h3 id="drawer-title" style="margin:0;">Ma liste</h3><button class="detail-btn" onclick="closeDrawer()">Fermer</button></div>
+      <div id="drawer-body"></div>
+      <div id="drawer-footer" style="margin-top:auto;border-top:1px solid var(--border);padding-top:12px;"></div>
+    </div>
+  </div>
+  <div class="overlay center" id="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal-content"></div></div>
+  <footer>🎄 © 2026 Nexo Market — Comparateur affilié (<code>sponsored</code>). Flux : <code>./prices.json</code> (MAJ auto toutes les 15 min).</footer>
+  <script>
+    const AFFILIATE_TAG = "nexo-21";
+    const PRICES_FEED_URL = "./prices.json";
+    const REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+    const MERCHANTS = [
+      { id: "amazon", label: "Amazon", color: "#b45309", url: q => `https://www.amazon.fr/s?k=${q}&tag=${encodeURIComponent(AFFILIATE_TAG)}` },
+      { id: "fnac", label: "Fnac", color: "#a16207", url: q => `https://www.fnac.com/SearchResult/ResultList.aspx?Search=${q}` },
+      { id: "cdiscount", label: "Cdiscount", color: "#b91c1c", url: q => `https://www.cdiscount.com/search/10/${q}.html` },
+      { id: "darty", label: "Darty", color: "#be123c", url: q => `https://www.darty.com/nav/recherche?text=${q}` },
+      { id: "boulanger", label: "Boulanger", color: "#c2410c", url: q => `https://www.boulanger.com/resultats?tr=${q}` },
+      { id: "rakuten", label: "Rakuten", color: "#991b1b", url: q => `https://fr.shopping.rakuten.com/search/${q}` },
+      { id: "decathlon", label: "Decathlon", color: "#0369a1", url: q => `https://www.decathlon.fr/search?Ntt=${q}` },
+      { id: "zalando", label: "Zalando", color: "#ea580c", url: q => `https://www.zalando.fr/catalogue/?q=${q}` },
+      { id: "leroy", label: "Leroy M.", color: "#15803d", url: q => `https://www.leroymerlin.fr/recherche.html?q=${q}` },
+      { id: "lego", label: "LEGO", color: "#ca8a04", url: q => `https://www.lego.com/fr-fr/search?q=${q}` },
+      { id: "nike", label: "Nike", color: "#0f172a", url: q => `https://www.nike.com/fr/w?q=${q}` },
+      { id: "ldlc", label: "LDLC", color: "#4338ca", url: q => `https://www.ldlc.com/recherche/${q}/` }
+    ];
+    const CATALOG = [
+      { id: 1, cat: "LEGO", sub: "LEGO City", brand: "LEGO", title: "LEGO City — Caserne de pompiers", desc: "Parfait pour les enfants dès 6 ans : véhicules d'intervention, figurines et scènes de sauvetage.", img: "https://www.lego.com/cdn/cs/set/assets/blt07d6d56f7b0a5e9f/60414_boxprod_v39.png?fit=bounds&quality=80&width=400&height=400&dpr=1", merchants: ["lego", "amazon", "fnac", "cdiscount"], manualPrices: {}, prices: {}, liveUrls: {} },
+      { id: 2, cat: "LEGO", sub: "LEGO Technic", brand: "LEGO", title: "LEGO Technic — Grue tout-terrain", desc: "Pour ados et passionnés de mécanique : bras articulé, stabilisateurs et montage technique.", img: "https://www.lego.com/cdn/cs/set/assets/bltcf9d45b4d61a2e60/42226_boxprod_v39.png?fit=bounds&quality=80&width=400&height=400&dpr=1", merchants: ["lego", "amazon", "fnac", "rakuten"], manualPrices: {}, prices: {}, liveUrls: {} },
+      { id: 3, cat: "Mode", sub: "Chaussures", brand: "Salomon", title: "Salomon XT-6 Trail", desc: "Idéal pour sentiers techniques et looks urbains : maintien Quicklace et semelle Contagrip.", img: "https://cdn.dam.salomon.com/cb28e812-176a-4f1d-9e9f-b36800907b4e/L45472800/PNG-2000px-max-72dpi.png?width=2918&fit=cover&optimize=medium&bg-color=transparent&format=pjpg&auto=avif&pad=0.12%2C0.12%2C0.12%2C0.12", merchants: ["zalando", "amazon", "rakuten", "decathlon"], manualPrices: {}, prices: {}, liveUrls: {} },
+      { id: 4, cat: "Mode", sub: "Chaussures", brand: "Nike", title: "Nike Dunk Low Retro", desc: "Classique polyvalent au quotidien : tige cuir et amorti léger facile à assortir.", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80", merchants: ["nike", "zalando", "amazon", "cdiscount"], manualPrices: {}, prices: {}, liveUrls: {} },
+      { id: 5, cat: "Audio", sub: "Écouteurs", brand: "Apple", title: "AirPods Pro", desc: "Conçu pour transports, appels et open-space : réduction active du bruit et mode transparence.", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80", merchants: ["amazon", "fnac", "darty", "boulanger"], manualPrices: {}, prices: {}, liveUrls: {} },
+      { id: 6, cat: "Maison", sub: "Aspirateurs", brand: "Dyson", title: "Dyson V15 Detect", desc: "Adapté aux grands logements et animaux : filtration poussée et autonomie modulable.", img: "https://d2c5rvsfjg2eub.cloudfront.net/image/208244749100/image_1o19cjh9g56htcnq217629l81l/-FJPG-FWEBP-B400", merchants: ["darty", "boulanger", "amazon", "cdiscount"], manualPrices: {}, prices: {}, liveUrls: {} },
+      { id: 7, cat: "Informatique", sub: "Écrans", brand: "ASUS", title: "Écran gaming 27" QHD", desc: "Pensé pour joueurs et montage : dalle fluide, large surface d'affichage et confort visuel.", img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80", merchants: ["ldlc", "amazon", "boulanger", "fnac"], manualPrices: {}, prices: {}, liveUrls: {} },
+      { id: 8, cat: "Informatique", sub: "Stockage", brand: "Samsung", title: "SSD NVMe 1 To", desc: "Utile pour accélérer un PC ou une console : chargements rapides et format compact.", img: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=600&q=80", merchants: ["ldlc", "amazon", "cdiscount", "rakuten"], manualPrices: {}, prices: {}, liveUrls: {} }
+    ];
+    const EMBEDDED_PRICES_SEED = { updatedAt: "2026-12-21T20:00:00Z", currency: "EUR", items: { "1": { lego: { price: 79.99, url: "https://www.lego.com/fr-fr/product/60414", inStock: true } }, "2": { lego: { price: 179.99, url: "https://www.lego.com/fr-fr/product/42226", inStock: true } }, "3": {}, "4": {}, "5": {}, "6": {}, "7": {}, "8": {} } };
+    const STORAGE_KEY = "nexo_market_v14";
+    let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"list":[],"favs":[]}'); } catch { return { list: [], favs: [] }; } })();
+    let activeCat = "Toutes", activeSub = "Toutes", currentModalProductId = null;
+    let liveFeedMeta = { updatedAt: null, status: "idle" };
+    function fallbackSvg(label) { const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><rect width="480" height="320" fill="#14532d"/><text x="240" y="165" text-anchor="middle" fill="#facc15" font-family="Arial" font-size="20" font-weight="700">${String(label).replace(/[<>&"]/g,"").slice(0,26)}</text></svg>`; return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg); }
+    function merchantUrl(product, id) { if (product.liveUrls?.[id]) return product.liveUrls[id]; const m = MERCHANTS.find(x => x.id === id); return m ? m.url(encodeURIComponent(product.title)) : "#"; }
+    function normalizePriceEntry(raw) { if (typeof raw === "number" && Number.isFinite(raw)) return { price: raw, url: null, inStock: true }; if (raw && typeof raw.price === "number" && Number.isFinite(raw.price)) return { price: raw.price, url: raw.url || null, inStock: raw.inStock !== false }; return null; }
+    function renderFeedStatus() { const el = document.getElementById("feed-status"); if (!el) return; if (liveFeedMeta.status === "loading") el.textContent = "Synchro des prix…"; else if (liveFeedMeta.status === "ok" && liveFeedMeta.updatedAt) { const d = new Date(liveFeedMeta.updatedAt); const time = Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); el.textContent = time ? `Flux actif · MAJ ${time}` : "Flux actif"; } else el.textContent = "Socle intégré (voir sites)"; }
+    function applyPricesPayload(data, status = "ok") { const items = data?.items || {}; for (const p of CATALOG) { const feedForItem = items[String(p.id)] || {}; const nextPrices = {}; const nextUrls = {}; for (const [merchantId, rawEntry] of Object.entries(feedForItem)) { const entry = normalizePriceEntry(rawEntry); if (entry) { nextPrices[merchantId] = entry.price; if (entry.url) nextUrls[merchantId] = entry.url; } } p.prices = Object.keys(nextPrices).length ? nextPrices : (p.manualPrices || {}); p.liveUrls = nextUrls; } liveFeedMeta = { updatedAt: data?.updatedAt || new Date().toISOString(), status }; render(); if (currentModalProductId != null) openProduct(currentModalProductId); renderFeedStatus(); }
+    async function syncLivePrices() { liveFeedMeta.status = "loading"; renderFeedStatus(); try { const res = await fetch(`${PRICES_FEED_URL}?t=${Date.now()}`, { cache: "no-store" }); if (!res.ok) throw new Error(`HTTP ${res.status}`); const data = await res.json(); applyPricesPayload(data, "ok"); } catch { applyPricesPayload(EMBEDDED_PRICES_SEED, "fallback"); } }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateCounts(); }
+    function updateCounts() { document.getElementById("list-count").textContent = state.list.length; document.getElementById("fav-count").textContent = state.favs.length; }
+    function initUI() { document.getElementById("kpi-total").textContent = CATALOG.length.toLocaleString("fr-FR"); const cats = ["Toutes", ...new Set(CATALOG.map(p => p.cat))]; document.getElementById("cat-strip").innerHTML = cats.map(c => `<button class="cat-chip ${c===activeCat?'active':''}" onclick="selectCat('${c}')">${c}</button>`).join(""); const brands = [...new Set(CATALOG.map(p => p.brand))].sort(); document.getElementById("brand-select").innerHTML = `<option value="Toutes">Toutes</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join(""); renderSubcats(); updateCounts(); render(); }
+    function renderSubcats() { const subs = activeCat === "Toutes" ? [...new Set(CATALOG.map(p => p.sub))] : [...new Set(CATALOG.filter(p => p.cat === activeCat).map(p => p.sub))]; document.getElementById("subcat-list").innerHTML = ["Toutes", ...subs].map(s => `<button class="sub-btn ${s===activeSub?'active':''}" onclick="selectSub('${s}')">${s}</button>`).join(""); }
+    function selectCat(cat) { activeCat = cat; activeSub = "Toutes"; initUI(); }
+    function selectSub(sub) { activeSub = sub; renderSubcats(); render(); }
+    function quickBrand(b) { activeCat = "Toutes"; activeSub = "Toutes"; document.getElementById("brand-select").value = b; render(); }
+    function resetFilters() { activeCat = "Toutes"; activeSub = "Toutes"; document.getElementById("q").value = ""; initUI(); }
+    function render() { const q = document.getElementById("q").value.trim().toLowerCase(); const brand = document.getElementById("brand-select").value; const sort = document.getElementById("sort-select").value; let items = CATALOG.filter(p => { if (activeCat !== "Toutes" && p.cat !== activeCat) return false; if (activeSub !== "Toutes" && p.sub !== activeSub) return false; if (brand !== "Toutes" && p.brand !== brand) return false; if (q && !`${p.title} ${p.cat} ${p.sub} ${p.brand} ${p.desc}`.toLowerCase().includes(q)) return false; return true; }); if (sort === "alpha") items.sort((a, b) => a.title.localeCompare(b.title, "fr")); document.getElementById("view-heading").textContent = activeSub !== "Toutes" ? activeSub : activeCat; document.getElementById("result-count").textContent = `${items.length} produit(s)`; document.getElementById("grid").innerHTML = items.map(p => { const fav = state.favs.includes(p.id); const fb = fallbackSvg(p.title); const mHtml = p.merchants.map(id => { const m = MERCHANTS.find(x => x.id === id); return m ? `<a class="m-link" style="background:${m.color}" href="${merchantUrl(p, id)}" target="_blank" rel="noopener noreferrer sponsored">${m.label} ↗</a>` : ""; }).join(""); return `<article class="card"><button class="fav-btn ${fav?'active':''}" onclick="toggleFav(${p.id})">${fav?'♥':'♡'}</button><div class="thumb" onclick="openProduct(${p.id})"><img src="${p.img}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';"></div><div class="card-body"><div><div class="meta">${p.cat} · ${p.brand}</div><div class="title" onclick="openProduct(${p.id})">${p.title}</div></div><div><div class="merchants">${mHtml}</div><div class="card-actions"><button class="add-btn" onclick="addToList(${p.id})">+ Ma liste</button><button class="detail-btn" onclick="openProduct(${p.id})">Fiche</button></div></div></div></article>`; }).join("") || `<p style="color:#fff;grid-column:1/-1;">Aucun produit trouvé.</p>`; }
+    function addToList(id) { if (!state.list.includes(id)) state.list.push(id); saveState(); }
+    function toggleFav(id) { state.favs = state.favs.includes(id) ? state.favs.filter(x => x !== id) : [...state.favs, id]; saveState(); render(); }
+    function openList() { document.getElementById("drawer-title").textContent = "Liste comparative"; document.getElementById("drawer-body").innerHTML = state.list.map(id => { const p = CATALOG.find(x => x.id === id); if (!p) return ""; const firstId = p.merchants[0] || "amazon"; return `<div class="cart-item"><span>${p.title}</span><a class="m-link" style="background:#b45309;flex:0 0 auto;" href="${merchantUrl(p, firstId)}" target="_blank" rel="noopener noreferrer sponsored">Voir ↗</a></div>`; }).join("") || "<p>Liste vide.</p>"; document.getElementById("drawer-footer").innerHTML = state.list.length ? `<button class="detail-btn" style="width:100%;" onclick="state.list=[];saveState();openList();">Vider la liste</button>` : ""; document.getElementById("drawer-overlay").classList.add("open"); }
+    function openFavs() { document.getElementById("drawer-title").textContent = "Favoris"; document.getElementById("drawer-body").innerHTML = state.favs.map(id => { const p = CATALOG.find(x => x.id === id); if (!p) return ""; const firstId = p.merchants[0] || "amazon"; return `<div class="cart-item"><span>${p.title}</span><a class="m-link" style="background:#b45309;flex:0 0 auto;" href="${merchantUrl(p, firstId)}" target="_blank" rel="noopener noreferrer sponsored">Voir ↗</a></div>`; }).join("") || "<p>Aucun favori.</p>"; document.getElementById("drawer-footer").innerHTML = ""; document.getElementById("drawer-overlay").classList.add("open"); }
+    function openProduct(id) { const p = CATALOG.find(x => x.id === id); if (!p) return; currentModalProductId = id; const fb = fallbackSvg(p.title); const rows = MERCHANTS.map(m => { const val = p.prices?.[m.id]; const priceText = typeof val === "number" ? `${val.toFixed(2).replace(".", ",")} €` : "Voir sur le site"; const url = merchantUrl(p, m.id); return `<tr><td>${m.label}</td><td>${priceText}</td><td style="text-align:right;"><a class="m-link" style="background:${m.color};display:inline-block;flex:0 0 auto;" href="${url}" target="_blank" rel="noopener noreferrer sponsored">Ouvrir ↗</a></td></tr>`; }).join(""); document.getElementById("modal-content").innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:12px;"><strong>${p.cat} · ${p.brand}</strong><button class="detail-btn" onclick="closeModal()">Fermer</button></div><div class="modal-grid"><div class="gallery-main"><img src="${p.img}" alt="${p.title}" onerror="this.onerror=null;this.src='${fb}';"></div><div><h2 style="margin:0 0 8px;">${p.title}</h2><p style="color:var(--muted);margin:0 0 10px;">${p.desc}</p><table class="price-table"><thead><tr><th>Site</th><th>Prix</th><th></th></tr></thead><tbody>${rows}</tbody></table><button class="add-btn" style="padding:10px 16px;" onclick="addToList(${p.id});closeModal();openList();">+ Ajouter à la liste</button></div></div>`; document.getElementById("modal-overlay").classList.add("open"); }
+    function closeDrawer() { document.getElementById("drawer-overlay").classList.remove("open"); }
+    function closeModal() { currentModalProductId = null; document.getElementById("modal-overlay").classList.remove("open"); }
+    initUI();
+    applyPricesPayload(EMBEDDED_PRICES_SEED, "idle");
+    syncLivePrices();
+    setInterval(syncLivePrices, REFRESH_INTERVAL_MS);
+  </script>
+</body>
+</html>
