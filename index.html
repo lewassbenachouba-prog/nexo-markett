@@ -431,4 +431,314 @@
       const subs = TAXONOMY[cat];
       const sub = subs[Math.floor(i / cats.length) % subs.length];
       const catBrands = BRANDS_BY_CAT[cat] || ["Sélection"];
-      const brand = cat === "LEGO" ? "
+      const brand = cat === "LEGO" ? "LEGO" : catBrands[(i * 3) % catBrands.length];
+      const title = sub.toLowerCase().includes(brand.toLowerCase()) ? `${sub} #${id}` : `${sub} ${brand} #${id}`;
+      const badge = i % 5 === 0 ? "promo" : i % 7 === 0 ? "new" : i % 3 === 0 ? "best" : "";
+      const colors = COLOR_SETS[cat] || COLOR_SETS.default;
+      const estPrice = estimatePrice(cat, sub, i);
+      return {
+        id, cat, sub, brand, title,
+        desc: `${title} — redirection directe vers nos marchands partenaires.`,
+        price: estPrice,
+        isVerifiedPrice: false,
+        badge,
+        colors,
+        colorIdx: 0,
+        angleIdx: 0,
+        merchants: pickMerchants(cat, i),
+        livePrices: {},
+        liveStock: {},
+        liveUrls: {},
+        rating: (4.1 + (i % 9) * 0.1).toFixed(1),
+        reviews: [
+          { author: "Camille D. (Exemple)", note: 5, text: "Conforme à la description, redirection rapide." },
+          { author: "Karim M. (Exemple)", note: 4, text: "Bon rapport qualité/prix sur cette référence." }
+        ]
+      };
+    });
+
+    const STORAGE_KEY = "nexo_cmp_v4";
+    let state = (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"favs":[]}'); }
+      catch { return { favs: [] }; }
+    })();
+
+    let activeCat = "Toutes", activeSub = "Toutes", activeShelf = "", page = 1;
+    let modalProductId = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("fav-count").textContent = state.favs.length;
+    }
+
+    function init() {
+      document.getElementById("kpi-count").textContent = CATALOG.length.toLocaleString("fr-FR");
+      document.getElementById("catbar").innerHTML = ["Toutes", ...cats]
+        .map(c => `<button class="chip ${c === activeCat ? "active" : ""}" onclick="selectCat('${c.replace(/'/g,"\\'")}')">${c}</button>`)
+        .join("");
+      document.getElementById("brand").innerHTML = `<option value="Toutes">Toutes</option>` +
+        BRANDS.map(b => `<option value="${b}">${b}</option>`).join("");
+      renderSubcats();
+      saveState();
+      render();
+      loadPricesJson();
+    }
+
+    async function loadPricesJson() {
+      try {
+        const res = await fetch("./prices.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data?.items || {};
+        let synced = 0;
+        for (const p of CATALOG) {
+          const entry = items[String(p.id)];
+          if (!entry || typeof entry !== "object") continue;
+          let best = Infinity;
+          for (const [mId, info] of Object.entries(entry)) {
+            if (!info || typeof info !== "object") continue;
+            if (typeof info.price === "number") {
+              p.livePrices[mId] = info.price;
+              if (info.inStock !== false && info.price < best) best = info.price;
+            }
+            if (typeof info.inStock === "boolean") {
+              p.liveStock[mId] = info.inStock;
+            }
+            if (info.url) p.liveUrls[mId] = info.url;
+          }
+          if (Number.isFinite(best)) {
+            p.price = best;
+            p.isVerifiedPrice = true;
+            synced++;
+          }
+        }
+        if (synced > 0) {
+          document.getElementById("sync-status").textContent = `Prix : ${synced} vérifié(s)`;
+          render();
+        }
+      } catch {}
+    }
+
+    function renderSubcats() {
+      const subs = activeCat === "Toutes"
+        ? [...new Set(Object.values(TAXONOMY).flat())]
+        : TAXONOMY[activeCat];
+      document.getElementById("subcats").innerHTML = ["Toutes", ...subs]
+        .map(s => `<button class="subbtn ${s === activeSub ? "active" : ""}" onclick="selectSub('${s.replace(/'/g,"\\'")}')">${s}</button>`)
+        .join("");
+    }
+
+    function selectCat(cat) { activeCat = cat; activeSub = "Toutes"; page = 1; init(); }
+    function selectSub(sub) { activeSub = sub; page = 1; renderSubcats(); render(); }
+    function setShelf(s) {
+      activeShelf = activeShelf === s ? "" : s;
+      document.getElementById("badge-filter").value = activeShelf || "all";
+      page = 1;
+      render();
+    }
+    function resetAll() {
+      activeCat = "Toutes"; activeSub = "Toutes"; activeShelf = ""; page = 1;
+      document.getElementById("q").value = "";
+      document.getElementById("brand").value = "Toutes";
+      document.getElementById("max-price").value = "2500";
+      document.getElementById("badge-filter").value = "all";
+      document.getElementById("sort").value = "reco";
+      init();
+    }
+
+    function filteredItems() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const brand = document.getElementById("brand").value;
+      const maxPrice = Number(document.getElementById("max-price").value || 999999);
+      const badge = document.getElementById("badge-filter").value;
+      const sort = document.getElementById("sort").value;
+
+      let list = CATALOG.filter(p => {
+        if (activeCat !== "Toutes" && p.cat !== activeCat) return false;
+        if (activeSub !== "Toutes" && p.sub !== activeSub) return false;
+        if (brand !== "Toutes" && p.brand !== brand) return false;
+        if (p.price > maxPrice) return false;
+        if (badge !== "all" && p.badge !== badge) return false;
+        if (q && !`${p.title} ${p.cat} ${p.sub} ${p.brand} ${p.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (sort === "new") list.sort((a, b) => b.id - a.id);
+      else if (sort === "alpha") list.sort((a, b) => a.title.localeCompare(b.title, "fr"));
+      return list;
+    }
+
+    function setCardColor(id, cIdx) {
+      const p = CATALOG.find(x => x.id === id);
+      if (!p) return;
+      p.colorIdx = cIdx;
+      p.angleIdx = 0;
+      render();
+    }
+
+    function render() {
+      const items = filteredItems();
+      const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+      page = Math.min(page, totalPages);
+      const slice = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+      document.getElementById("heading").textContent = activeSub !== "Toutes" ? activeSub : activeCat;
+      document.getElementById("result-meta").textContent = `${items.length.toLocaleString("fr-FR")} résultat(s) · Page ${page}/${totalPages}`;
+
+      document.getElementById("grid").innerHTML = slice.map(p => {
+        const fav = state.favs.includes(p.id);
+        const tag = p.badge === "promo" ? `<span class="tag">Promo</span>`
+          : p.badge === "new" ? `<span class="tag new">Nouveau</span>`
+          : p.badge === "best" ? `<span class="tag best">Meilleure vente</span>` : "";
+
+        const activeColor = p.colors[p.colorIdx] || p.colors[0];
+        const imgSrc = makeProductView(p.sub, p.brand, activeColor.name, activeColor.hue, "Face");
+
+        const dotsHtml = p.colors.map((c, idx) =>
+          `<button class="color-dot ${idx === p.colorIdx ? "active" : ""}" style="background:${c.hex};" title="${c.name}" onclick="setCardColor(${p.id}, ${idx})"></button>`
+        ).join("");
+
+        const merchantsHtml = (p.merchants || ["amazon", "fnac", "cdiscount", "rakuten"]).map(id => {
+          const m = MERCHANTS.find(x => x.id === id);
+          if (!m) return "";
+          const out = p.liveStock?.[id] === false;
+          const style = out ? "background:#64748b;opacity:0.75;" : `background:${m.color};`;
+          const label = out ? `${m.label} (Rupture)` : `${m.label} ↗`;
+          return `<a class="m-link" style="${style}" href="${merchantUrl(p, id)}" target="_blank" rel="noopener noreferrer sponsored">${label}</a>`;
+        }).join("");
+
+        const priceLabel = `${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €`;
+
+        return `
+          <article class="card">
+            ${tag}
+            <button class="fav" onclick="toggleFav(${p.id})" aria-label="Favori">${fav ? "♥" : "♡"}</button>
+            <div class="thumb" onclick="openModal(${p.id})"><img src="${imgSrc}" alt="${p.title}" loading="lazy" /></div>
+            <div class="body">
+              <div class="meta">${p.cat} · ${p.brand} · ★ ${p.rating}</div>
+              <div class="title" onclick="openModal(${p.id})">${p.title}</div>
+              <div class="color-dots">${dotsHtml} <span style="font-size:11px;color:var(--muted);">${activeColor.name}</span></div>
+              <div class="desc">${p.desc}</div>
+              <div class="price-row"><span class="price">${priceLabel}</span></div>
+              <div class="merchants">${merchantsHtml}</div>
+              <button class="view" onclick="openModal(${p.id})">Comparer les 12 sites</button>
+            </div>
+          </article>`;
+      }).join("") || `<p>Aucun produit ne correspond aux filtres.</p>`;
+
+      document.getElementById("pagination").innerHTML = `
+        <button class="view" ${page <= 1 ? "disabled" : ""} onclick="page--;render();">Précédent</button>
+        <span style="font-size:13px;color:var(--muted);">Page ${page} / ${totalPages}</span>
+        <button class="view" ${page >= totalPages ? "disabled" : ""} onclick="page++;render();">Suivant</button>`;
+    }
+
+    function toggleFav(id) {
+      state.favs = state.favs.includes(id) ? state.favs.filter(x => x !== id) : [...state.favs, id];
+      saveState();
+      render();
+    }
+
+    function openFavs() {
+      document.getElementById("drawer-title").textContent = "Mes favoris";
+      document.getElementById("drawer-body").innerHTML = state.favs.map(id => {
+        const p = CATALOG.find(x => x.id === id);
+        if (!p) return "";
+        return `<div class="row-item">
+          <div><strong>${p.title}</strong><br><span style="color:var(--muted);">${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €</span></div>
+          <a class="m-link" style="background:#b45309;" href="${merchantUrl(p, "amazon")}" target="_blank" rel="noopener noreferrer sponsored">Voir ↗</a>
+        </div>`;
+      }).join("") || "<p>Aucun favori.</p>";
+      document.getElementById("drawer").classList.add("open");
+    }
+
+    function openModal(id) {
+      modalProductId = id;
+      renderModal();
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function setModalColor(cIdx) {
+      const p = CATALOG.find(x => x.id === modalProductId);
+      if (!p) return;
+      p.colorIdx = cIdx;
+      p.angleIdx = 0;
+      renderModal();
+      render();
+    }
+
+    function turnModal(delta) {
+      const p = CATALOG.find(x => x.id === modalProductId);
+      if (!p) return;
+      p.angleIdx = (p.angleIdx + delta + 3) % 3;
+      renderModal();
+    }
+
+    function renderModal() {
+      const p = CATALOG.find(x => x.id === modalProductId);
+      if (!p) return;
+      const angles = ["Vue face", "Vue profil", "Vue arrière"];
+      const activeColor = p.colors[p.colorIdx] || p.colors[0];
+      const imgSrc = makeProductView(p.sub, p.brand, activeColor.name, activeColor.hue + p.angleIdx * 12, angles[p.angleIdx]);
+
+      const colorBtns = p.colors.map((c, idx) => `
+        <button onclick="setModalColor(${idx})"
+          style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:2px solid ${idx === p.colorIdx ? "#dc2626" : "#e2e8f0"};background:#fff;cursor:pointer;font-size:12px;font-weight:700;">
+          <span style="width:13px;height:13px;border-radius:50%;background:${c.hex};border:1px solid #cbd5e1;display:inline-block;"></span>
+          ${c.name}
+        </button>`).join("");
+
+      const rows = MERCHANTS.map((m, idx) => {
+        const live = p.livePrices?.[m.id];
+        const inStock = p.liveStock?.[m.id];
+        const stockBadge = inStock === false
+          ? `<span style="color:#dc2626;font-weight:800;font-size:11px;margin-left:6px;">● Rupture de stock</span>`
+          : inStock === true
+          ? `<span style="color:#15803d;font-weight:800;font-size:11px;margin-left:6px;">● En stock</span>`
+          : "";
+        const priceTxt = typeof live === "number"
+          ? `${live.toFixed(2).replace(".", ",")} € (vérifié)`
+          : `~ ${merchantEstimatedPrice(p.price, idx).toFixed(2).replace(".", ",")} €`;
+        const btnStyle = inStock === false ? "background:#64748b;opacity:0.75;" : `background:${m.color};`;
+        const btnLabel = inStock === false ? "Indisponible ↗" : "Ouvrir ↗";
+        return `<tr>
+          <td><strong>${m.label}</strong>${stockBadge}</td>
+          <td>${priceTxt}</td>
+          <td><a class="m-link" style="${btnStyle}" href="${merchantUrl(p, m.id)}" target="_blank" rel="noopener noreferrer sponsored">${btnLabel}</a></td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("modal-body").innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+          <strong>${p.cat} · ${p.sub} · ${p.brand}</strong>
+          <button class="view" onclick="closeModal()">Fermer</button>
+        </div>
+        <div class="modal-grid">
+          <div class="gallery">
+            <div class="gallery-main">
+              <button class="turn-btn" style="left:8px;" onclick="turnModal(-1)" title="Tourner à gauche">◀</button>
+              <img src="${imgSrc}" alt="${p.title} - ${activeColor.name}" />
+              <button class="turn-btn" style="right:8px;" onclick="turnModal(1)" title="Tourner à droite">▶</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${colorBtns}</div>
+            <div style="font-size:11.5px;color:var(--muted);">Coloris : <strong>${activeColor.name}</strong> · ${angles[p.angleIdx]}</div>
+          </div>
+          <div>
+            <h2 style="margin:0 0 6px;">${p.title}</h2>
+            <div style="font-size:20px;font-weight:900;margin-bottom:6px;">${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €</div>
+            <p style="color:var(--muted);font-size:13px;">${p.desc} Les tarifs avec <strong>~</strong> sont indicatifs ; vérifie le prix exact chez le marchand.</p>
+            <table><thead><tr><th>Marchand</th><th>Tarif</th><th>Lien</th></tr></thead><tbody>${rows}</tbody></table>
+            <h4 style="margin:16px 0 6px;">Avis clients (exemples)</h4>
+            ${p.reviews.map(r => `<div style="border-top:1px solid var(--border);padding:8px 0;font-size:13px;"><strong>${r.author}</strong> — ★ ${r.note}/5<br>${r.text}</div>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+    function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+    init();
+  </script>
+</body>
+</html>
