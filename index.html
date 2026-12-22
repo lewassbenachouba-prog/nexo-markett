@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexo Market — Boutique & Comparateur (1 400+ articles)</title>
+  <title>Nexo Market — Comparateur (1 400+ articles)</title>
   <style>
     :root {
       --bg: #0b1320;
@@ -13,7 +13,6 @@
       --muted: #64748b;
       --brand: #dc2626;
       --brand-2: #15803d;
-      --gold: #f59e0b;
       --border: #e2e8f0;
       --radius: 14px;
       --shadow: 0 12px 30px rgba(2, 6, 23, 0.22);
@@ -28,7 +27,6 @@
     }
     button, input, select { font-family: inherit; }
 
-    /* Header */
     .topbar {
       position: sticky; top: 0; z-index: 100;
       background: rgba(11, 19, 32, 0.96); backdrop-filter: blur(10px);
@@ -42,15 +40,15 @@
     .search { flex: 1; min-width: 220px; display: flex; background: #fff; border-radius: 10px; overflow: hidden; }
     .search input { flex: 1; border: 0; padding: 10px 14px; font-size: 14px; outline: none; }
     .search button { border: 0; background: #facc15; color: #0f172a; font-weight: 800; padding: 0 16px; cursor: pointer; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn {
       border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1);
       color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .btn:hover { background: rgba(255,255,255,0.18); }
     .badge-count { background: var(--brand); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; margin-left: 4px; }
+    .sync-pill { font-size: 11.5px; color: #cbd5e1; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); }
 
-    /* Categories */
     .catbar {
       background: #111c2e; border-bottom: 1px solid rgba(255,255,255,0.08);
       padding: 8px 18px; display: flex; gap: 6px; overflow-x: auto;
@@ -61,7 +59,6 @@
     }
     .chip.active, .chip:hover { background: var(--brand); color: #fff; }
 
-    /* Hero & shelves */
     .wrap { max-width: 1440px; margin: 0 auto; padding: 18px; }
     .hero {
       background: linear-gradient(125deg, #991b1b 0%, #14532d 55%, #0f172a 100%);
@@ -82,7 +79,6 @@
     .shelf strong { display: block; font-size: 14px; color: #facc15; }
     .shelf span { font-size: 12px; color: #cbd5e1; }
 
-    /* Layout */
     .layout { display: grid; grid-template-columns: 270px 1fr; gap: 18px; margin-top: 18px; align-items: start; }
     .panel { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .sidebar { position: sticky; top: 108px; }
@@ -96,8 +92,7 @@
     .toolbar-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="number"] { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; background: #fff; }
 
-    /* Grid & Cards */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; }
     .card {
       background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; display: flex; flex-direction: column; position: relative;
@@ -115,36 +110,39 @@
       position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px;
       border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px;
     }
-    .thumb { height: 165px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; padding: 10px; cursor: pointer; }
+    .thumb { height: 160px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; padding: 10px; cursor: pointer; }
     .thumb img { width: 100%; height: 100%; object-fit: contain; }
     .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .meta { font-size: 11px; color: var(--muted); font-weight: 700; }
     .title { font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .desc { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
-    .price { font-size: 17px; font-weight: 900; color: var(--ink); }
+    .price { font-size: 16px; font-weight: 900; color: var(--ink); }
     .old-price { font-size: 12px; color: var(--muted); text-decoration: line-through; }
-    .card-btns { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
-    .add { border: 0; background: var(--brand-2); color: #fff; border-radius: 9px; padding: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
-    .view { border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 8px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .merchants { display: flex; flex-wrap: wrap; gap: 5px; }
+    .m-link {
+      color: #fff; padding: 5px 7px; border-radius: 7px;
+      font-size: 10.5px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .m-link:hover { opacity: 0.9; }
+    .view { border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 7px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
 
     .pagination { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-top: 18px; }
 
-    /* Drawers & Modals */
     .overlay { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 200; }
     .overlay.open { display: flex; justify-content: flex-end; }
     .overlay.center.open { justify-content: center; align-items: center; padding: 16px; }
     .drawer { width: min(440px, 100%); height: 100%; background: #fff; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
-    .modal { width: min(820px, 100%); max-height: 90vh; background: #fff; border-radius: 18px; padding: 22px; overflow-y: auto; }
+    .modal { width: min(840px, 100%); max-height: 90vh; background: #fff; border-radius: 18px; padding: 22px; overflow-y: auto; }
     .modal-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
     .gallery { display: flex; flex-direction: column; gap: 8px; }
-    .gallery-main { height: 260px; background: var(--surface-2); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center; }
+    .gallery-main { height: 250px; background: var(--surface-2); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center; }
     .gallery-main img { width: 100%; height: 100%; object-fit: contain; }
     .thumbs { display: flex; gap: 6px; }
     .thumbs img { width: 58px; height: 58px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px; cursor: pointer; }
-    .cart-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .qty { display: inline-flex; gap: 6px; align-items: center; }
-    .qty button { width: 24px; height: 24px; border: 1px solid var(--border); background: #fff; border-radius: 6px; cursor: pointer; }
+    .row-item { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
 
     footer { background: #070d16; color: #cbd5e1; padding: 28px 18px; margin-top: 32px; font-size: 13px; }
     .footer-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
@@ -160,12 +158,12 @@
     <div class="topbar-inner">
       <a class="brand" href="#" onclick="resetAll(); return false;">Nexo Market</a>
       <form class="search" onsubmit="event.preventDefault(); page = 1; render();">
-        <input id="q" type="search" placeholder="Rechercher LEGO, PS5, Salomon, Dyson, iPhone..." oninput="page = 1; render();" />
+        <input id="q" type="search" placeholder="Rechercher LEGO, PS5, Nike, Dyson, iPhone..." oninput="page = 1; render();" />
         <button type="submit">Chercher</button>
       </form>
       <div class="actions">
+        <span class="sync-pill" id="sync-status">Prix : local</span>
         <button class="btn" onclick="openFavs()">Favoris <span class="badge-count" id="fav-count">0</span></button>
-        <button class="btn" onclick="openCart()">Panier <span class="badge-count" id="cart-count">0</span></button>
         <button class="btn" onclick="exportPricesJson()">Export prices.json</button>
       </div>
     </div>
@@ -176,8 +174,8 @@
   <div class="wrap">
     <section class="hero">
       <div>
-        <h1>Catalogue e-commerce Nexo Market</h1>
-        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories, générés de façon déterministe pour rester rapides sans ralentir le navigateur. Les avis clients affichés sont des exemples de démonstration.</p>
+        <h1>Comparateur Nexo Market</h1>
+        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories avec redirection directe vers 12 marchands partenaires. Les avis clients affichés sont des exemples de démonstration.</p>
       </div>
       <div class="hero-actions">
         <button class="btn-gold" onclick="setShelf('promo')">Promos</button>
@@ -188,7 +186,7 @@
     </section>
 
     <div class="shelves">
-      <button class="shelf" onclick="setShelf('promo')"><strong>🔥 Promotions</strong><span>Réductions immédiates</span></button>
+      <button class="shelf" onclick="setShelf('promo')"><strong>🔥 Promotions</strong><span>Réductions repérées</span></button>
       <button class="shelf" onclick="setShelf('best')"><strong>⭐ Meilleures ventes</strong><span>Les plus demandés</span></button>
       <button class="shelf" onclick="setShelf('new')"><strong>✨ Nouveautés</strong><span>Arrivages récents</span></button>
       <button class="shelf" onclick="setShelf('reco')"><strong>🎯 Recommandés</strong><span>Sélection Nexo</span></button>
@@ -245,11 +243,10 @@
   <div class="overlay" id="drawer" onclick="if(event.target===this)closeDrawer()">
     <div class="drawer">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="drawer-title" style="margin:0;">Panier</h3>
+        <h3 id="drawer-title" style="margin:0;">Favoris</h3>
         <button class="view" onclick="closeDrawer()">Fermer</button>
       </div>
       <div id="drawer-body"></div>
-      <div id="drawer-foot" style="margin-top:auto;border-top:1px solid var(--border);padding-top:12px;"></div>
     </div>
   </div>
 
@@ -259,12 +256,35 @@
 
   <footer>
     <div class="footer-inner">
-      <div><strong>Nexo Market</strong> — Démo e-commerce (paiement simulé, avis clients exemples).</div>
-      <div>Catalogue généré : 1 400 articles · Export JSON compatible <code>./prices.json</code>.</div>
+      <div><strong>Nexo Market</strong> — Comparateur avec liens partenaires (certains liens peuvent être affiliés).</div>
+      <div>Catalogue : 1 400 articles · Flux optionnel <code>./prices.json</code>.</div>
     </div>
   </footer>
 
   <script>
+    const AFFILIATE_TAG = "nexo-21";
+
+    const MERCHANTS = [
+      { id: "amazon",    label: "Amazon",    color: "#b45309", url: q => `https://www.amazon.fr/s?k=${q}&tag=${encodeURIComponent(AFFILIATE_TAG)}` },
+      { id: "fnac",      label: "Fnac",      color: "#a16207", url: q => `https://www.fnac.com/SearchResult/ResultList.aspx?Search=${q}` },
+      { id: "cdiscount", label: "Cdiscount", color: "#b91c1c", url: q => `https://www.cdiscount.com/search/10/${q}.html` },
+      { id: "darty",     label: "Darty",     color: "#be123c", url: q => `https://www.darty.com/nav/recherche?text=${q}` },
+      { id: "boulanger", label: "Boulanger", color: "#c2410c", url: q => `https://www.boulanger.com/resultats?tr=${q}` },
+      { id: "rakuten",   label: "Rakuten",   color: "#991b1b", url: q => `https://fr.shopping.rakuten.com/search/${q}` },
+      { id: "decathlon", label: "Decathlon", color: "#0369a1", url: q => `https://www.decathlon.fr/search?Ntt=${q}` },
+      { id: "zalando",   label: "Zalando",   color: "#ea580c", url: q => `https://www.zalando.fr/catalogue/?q=${q}` },
+      { id: "leroy",     label: "Leroy M.",  color: "#15803d", url: q => `https://www.leroymerlin.fr/recherche.html?q=${q}` },
+      { id: "lego",      label: "LEGO",      color: "#ca8a04", url: q => `https://www.lego.com/fr-fr/search?q=${q}` },
+      { id: "nike",      label: "Nike",      color: "#0f172a", url: q => `https://www.nike.com/fr/w?q=${q}` },
+      { id: "ldlc",      label: "LDLC",      color: "#4338ca", url: q => `https://www.ldlc.com/recherche/${q}/` }
+    ];
+
+    function merchantUrl(product, id) {
+      if (product.liveUrls?.[id]) return product.liveUrls[id];
+      const m = MERCHANTS.find(x => x.id === id);
+      return m ? m.url(encodeURIComponent(product.title)) : "#";
+    }
+
     const TAXONOMY = {
       "LEGO": ["LEGO Technic", "LEGO Star Wars", "LEGO City", "LEGO Harry Potter", "LEGO Minecraft", "LEGO Speed Champions", "LEGO Creator", "LEGO Architecture", "LEGO Ninjago"],
       "Jouets": ["Playmobil", "Figurines", "Voitures télécommandées", "Circuits de voitures", "Peluches", "Jeux de construction", "Jeux éducatifs"],
@@ -306,6 +326,15 @@
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
+    function pickMerchants(cat, i) {
+      if (cat === "LEGO") return ["lego", "amazon", "fnac", "cdiscount"];
+      if (cat === "Mode" || cat === "Running") return ["nike", "zalando", "decathlon", "amazon"];
+      if (cat === "Informatique" || cat === "Jeux vidéo") return ["ldlc", "amazon", "fnac", "boulanger"];
+      if (cat === "Bricolage" || cat === "Jardin") return ["leroy", "amazon", "cdiscount", "rakuten"];
+      const pool = ["amazon", "fnac", "cdiscount", "darty", "boulanger", "rakuten"];
+      return [pool[i % pool.length], pool[(i + 1) % pool.length], pool[(i + 2) % pool.length], pool[(i + 3) % pool.length]];
+    }
+
     const cats = Object.keys(TAXONOMY);
     const CATALOG = Array.from({ length: TOTAL_ITEMS }, (_, i) => {
       const id = i + 1;
@@ -330,29 +359,27 @@
         oldPrice,
         badge,
         imgs,
+        merchants: pickMerchants(cat, i),
+        livePrices: {},
+        liveUrls: {},
         rating: (4.1 + (i % 9) * 0.1).toFixed(1),
         reviews: [
-          { author: "Camille D. (Exemple)", note: 5, text: "Conforme à la description, livraison rapide." },
+          { author: "Camille D. (Exemple)", note: 5, text: "Conforme à la description, redirection rapide." },
           { author: "Karim M. (Exemple)", note: 4, text: "Bon rapport qualité/prix sur cette référence." }
         ]
       };
     });
 
-    const STORAGE_KEY = "nexo_shop_v1";
+    const STORAGE_KEY = "nexo_cmp_v1";
     let state = (() => {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"cart":[],"favs":[]}'); }
-      catch { return { cart: [], favs: [] }; }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"favs":[]}'); }
+      catch { return { favs: [] }; }
     })();
 
     let activeCat = "Toutes", activeSub = "Toutes", activeShelf = "", page = 1;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateBadges();
-    }
-    function updateBadges() {
-      const totalQty = state.cart.reduce((s, x) => s + x.qty, 0);
-      document.getElementById("cart-count").textContent = totalQty;
       document.getElementById("fav-count").textContent = state.favs.length;
     }
 
@@ -364,8 +391,34 @@
       document.getElementById("brand").innerHTML = `<option value="Toutes">Toutes</option>` +
         BRANDS.map(b => `<option value="${b}">${b}</option>`).join("");
       renderSubcats();
-      updateBadges();
+      saveState();
       render();
+      loadPricesJson();
+    }
+
+    async function loadPricesJson() {
+      try {
+        const res = await fetch("./prices.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data?.items || {};
+        for (const p of CATALOG) {
+          const entry = items[String(p.id)];
+          if (!entry || typeof entry !== "object") continue;
+          let best = Infinity;
+          for (const [mId, info] of Object.entries(entry)) {
+            if (!info || typeof info !== "object") continue;
+            if (typeof info.price === "number") {
+              p.livePrices[mId] = info.price;
+              if (info.price < best) best = info.price;
+            }
+            if (info.url) p.liveUrls[mId] = info.url;
+          }
+          if (Number.isFinite(best)) p.price = best;
+        }
+        document.getElementById("sync-status").textContent = "Prix : prices.json";
+        render();
+      } catch {}
     }
 
     function renderSubcats() {
@@ -433,6 +486,14 @@
         const tag = p.badge === "promo" ? `<span class="tag">Promo</span>`
           : p.badge === "new" ? `<span class="tag new">Nouveau</span>`
           : p.badge === "best" ? `<span class="tag best">Meilleure vente</span>` : "";
+
+        const merchantsHtml = (p.merchants || ["amazon", "fnac", "cdiscount", "rakuten"]).map(id => {
+          const m = MERCHANTS.find(x => x.id === id);
+          return m
+            ? `<a class="m-link" style="background:${m.color};" href="${merchantUrl(p, id)}" target="_blank" rel="noopener noreferrer sponsored">${m.label} ↗</a>`
+            : "";
+        }).join("");
+
         return `
           <article class="card">
             ${tag}
@@ -446,10 +507,8 @@
                 <span class="price">${p.price.toFixed(2).replace(".", ",")} €</span>
                 ${p.oldPrice ? `<span class="old-price">${p.oldPrice.toFixed(2).replace(".", ",")} €</span>` : ""}
               </div>
-              <div class="card-btns">
-                <button class="add" onclick="addCart(${p.id})">Ajouter au panier</button>
-                <button class="view" onclick="openModal(${p.id})">Fiche</button>
-              </div>
+              <div class="merchants">${merchantsHtml}</div>
+              <button class="view" onclick="openModal(${p.id})">Comparer les 12 sites</button>
             </div>
           </article>`;
       }).join("") || `<p>Aucun produit ne correspond aux filtres.</p>`;
@@ -460,45 +519,10 @@
         <button class="view" ${page >= totalPages ? "disabled" : ""} onclick="page++;render();">Suivant</button>`;
     }
 
-    function addCart(id) {
-      const found = state.cart.find(x => x.id === id);
-      if (found) found.qty += 1;
-      else state.cart.push({ id, qty: 1 });
-      saveState();
-    }
-    function changeQty(id, delta) {
-      state.cart = state.cart.map(x => x.id === id ? { ...x, qty: x.qty + delta } : x).filter(x => x.qty > 0);
-      saveState();
-      openCart();
-    }
     function toggleFav(id) {
       state.favs = state.favs.includes(id) ? state.favs.filter(x => x !== id) : [...state.favs, id];
       saveState();
       render();
-    }
-
-    function openCart() {
-      document.getElementById("drawer-title").textContent = "Mon panier";
-      let total = 0;
-      document.getElementById("drawer-body").innerHTML = state.cart.map(row => {
-        const p = CATALOG.find(x => x.id === row.id);
-        if (!p) return "";
-        total += p.price * row.qty;
-        return `<div class="cart-row">
-          <div><strong>${p.title}</strong><br><span style="color:var(--muted);">${p.price.toFixed(2)} €</span></div>
-          <div class="qty">
-            <button onclick="changeQty(${p.id},-1)">-</button>
-            <span>${row.qty}</span>
-            <button onclick="changeQty(${p.id},1)">+</button>
-          </div>
-        </div>`;
-      }).join("") || "<p>Votre panier est vide.</p>";
-      document.getElementById("drawer-foot").innerHTML = state.cart.length ? `
-        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;">
-          <span>Total</span><span>${total.toFixed(2).replace(".", ",")} €</span>
-        </div>
-        <button class="add" style="width:100%;padding:11px;" onclick="openCheckout(${total.toFixed(2)})">Passer commande (démo)</button>` : "";
-      document.getElementById("drawer").classList.add("open");
     }
 
     function openFavs() {
@@ -506,37 +530,26 @@
       document.getElementById("drawer-body").innerHTML = state.favs.map(id => {
         const p = CATALOG.find(x => x.id === id);
         if (!p) return "";
-        return `<div class="cart-row">
+        return `<div class="row-item">
           <div><strong>${p.title}</strong><br><span style="color:var(--muted);">${p.price.toFixed(2)} €</span></div>
-          <button class="add" onclick="addCart(${p.id});openCart();">Ajouter</button>
+          <a class="m-link" style="background:#b45309;" href="${merchantUrl(p, "amazon")}" target="_blank" rel="noopener noreferrer sponsored">Voir ↗</a>
         </div>`;
       }).join("") || "<p>Aucun favori.</p>";
-      document.getElementById("drawer-foot").innerHTML = "";
       document.getElementById("drawer").classList.add("open");
-    }
-
-    function openCheckout(total) {
-      closeDrawer();
-      document.getElementById("modal-body").innerHTML = `
-        <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
-          <strong>Commande (simulation locale)</strong>
-          <button class="view" onclick="closeModal()">Fermer</button>
-        </div>
-        <p style="color:var(--muted);font-size:13px;">Aucun paiement réel n'est effectué.</p>
-        <form onsubmit="event.preventDefault();state.cart=[];saveState();document.getElementById('modal-body').innerHTML='<h3>Commande enregistrée (démo)</h3><p>Merci pour votre test sur Nexo Market.</p><button class=view onclick=closeModal()>Fermer</button>';">
-          <div style="display:grid;gap:10px;">
-            <input required placeholder="Nom complet" style="padding:9px;border:1px solid var(--border);border-radius:8px;" />
-            <input required type="email" placeholder="Email" style="padding:9px;border:1px solid var(--border);border-radius:8px;" />
-            <input required placeholder="Adresse de livraison" style="padding:9px;border:1px solid var(--border);border-radius:8px;" />
-            <button class="add" style="padding:11px;">Confirmer (${String(total).replace(".", ",")} €)</button>
-          </div>
-        </form>`;
-      document.getElementById("modal").classList.add("open");
     }
 
     function openModal(id) {
       const p = CATALOG.find(x => x.id === id);
       if (!p) return;
+      const rows = MERCHANTS.map(m => {
+        const live = p.livePrices?.[m.id];
+        return `<tr>
+          <td><strong>${m.label}</strong></td>
+          <td>${typeof live === "number" ? live.toFixed(2).replace(".", ",") + " €" : "Voir sur le site"}</td>
+          <td><a class="m-link" style="background:${m.color};" href="${merchantUrl(p, m.id)}" target="_blank" rel="noopener noreferrer sponsored">Ouvrir ↗</a></td>
+        </tr>`;
+      }).join("");
+
       document.getElementById("modal-body").innerHTML = `
         <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
           <strong>${p.cat} · ${p.sub} · ${p.brand}</strong>
@@ -551,7 +564,7 @@
             <h2 style="margin:0 0 8px;">${p.title}</h2>
             <div style="font-size:22px;font-weight:900;margin-bottom:8px;">${p.price.toFixed(2).replace(".", ",")} €</div>
             <p style="color:var(--muted);">${p.desc}</p>
-            <button class="add" style="padding:10px 16px;" onclick="addCart(${p.id});closeModal();openCart();">Ajouter au panier</button>
+            <table><thead><tr><th>Marchand</th><th>Tarif</th><th>Lien</th></tr></thead><tbody>${rows}</tbody></table>
             <h4 style="margin:16px 0 6px;">Avis clients (exemples)</h4>
             ${p.reviews.map(r => `<div style="border-top:1px solid var(--border);padding:8px 0;font-size:13px;"><strong>${r.author}</strong> — ★ ${r.note}/5<br>${r.text}</div>`).join("")}
           </div>
@@ -561,7 +574,7 @@
 
     function exportPricesJson() {
       const items = {};
-      for (const p of CATALOG) items[String(p.id)] = { demo: { price: p.price, inStock: true } };
+      for (const p of CATALOG) items[String(p.id)] = {};
       const payload = { updatedAt: new Date().toISOString(), currency: "EUR", items };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
