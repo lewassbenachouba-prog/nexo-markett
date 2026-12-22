@@ -12,7 +12,6 @@
       --ink: #0f172a;
       --muted: #64748b;
       --brand: #dc2626;
-      --brand-2: #15803d;
       --border: #e2e8f0;
       --radius: 14px;
       --shadow: 0 12px 30px rgba(2, 6, 23, 0.22);
@@ -66,7 +65,7 @@
       display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center;
     }
     .hero h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 34px); }
-    .hero p { margin: 0; color: #e2e8f0; max-width: 760px; font-size: 14px; }
+    .hero p { margin: 0; color: #e2e8f0; max-width: 780px; font-size: 14px; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn-gold { border: 0; background: #facc15; color: #0f172a; font-weight: 800; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
 
@@ -110,15 +109,20 @@
       position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px;
       border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px;
     }
-    .thumb { height: 160px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; padding: 10px; cursor: pointer; }
+    .thumb { height: 160px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; padding: 10px; cursor: pointer; position: relative; }
     .thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .color-dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .color-dot {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid #e2e8f0;
+      cursor: pointer; padding: 0;
+    }
+    .color-dot.active { border-color: #dc2626; transform: scale(1.12); }
     .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .meta { font-size: 11px; color: var(--muted); font-weight: 700; }
     .title { font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .desc { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
-    .price { font-size: 16px; font-weight: 900; color: var(--ink); }
-    .old-price { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+    .price { font-size: 15.5px; font-weight: 900; color: var(--ink); }
     .merchants { display: flex; flex-wrap: wrap; gap: 5px; }
     .m-link {
       color: #fff; padding: 5px 7px; border-radius: 7px;
@@ -133,13 +137,16 @@
     .overlay.open { display: flex; justify-content: flex-end; }
     .overlay.center.open { justify-content: center; align-items: center; padding: 16px; }
     .drawer { width: min(440px, 100%); height: 100%; background: #fff; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
-    .modal { width: min(840px, 100%); max-height: 90vh; background: #fff; border-radius: 18px; padding: 22px; overflow-y: auto; }
+    .modal { width: min(880px, 100%); max-height: 90vh; background: #fff; border-radius: 18px; padding: 22px; overflow-y: auto; }
     .modal-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
     .gallery { display: flex; flex-direction: column; gap: 8px; }
-    .gallery-main { height: 250px; background: var(--surface-2); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center; }
+    .gallery-main { height: 260px; background: var(--surface-2); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center; position: relative; }
     .gallery-main img { width: 100%; height: 100%; object-fit: contain; }
-    .thumbs { display: flex; gap: 6px; }
-    .thumbs img { width: 58px; height: 58px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px; cursor: pointer; }
+    .turn-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.8); color: #fff; border: 0; border-radius: 999px;
+      width: 34px; height: 34px; font-weight: 900; cursor: pointer;
+    }
     .row-item { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
@@ -162,9 +169,8 @@
         <button type="submit">Chercher</button>
       </form>
       <div class="actions">
-        <span class="sync-pill" id="sync-status">Prix : local</span>
+        <span class="sync-pill" id="sync-status">Prix : estimés + ./prices.json</span>
         <button class="btn" onclick="openFavs()">Favoris <span class="badge-count" id="fav-count">0</span></button>
-        <button class="btn" onclick="exportPricesJson()">Export prices.json</button>
       </div>
     </div>
   </header>
@@ -175,7 +181,7 @@
     <section class="hero">
       <div>
         <h1>Comparateur Nexo Market</h1>
-        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories avec redirection directe vers 12 marchands partenaires. Les avis clients affichés sont des exemples de démonstration.</p>
+        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories avec redirection directe vers 12 marchands partenaires. Les prix affichés sur la carte sont indicatifs (~) ; clique sur un article pour comparer les 12 marchands, changer de coloris et tourner la vue.</p>
       </div>
       <div class="hero-actions">
         <button class="btn-gold" onclick="setShelf('promo')">Promos</button>
@@ -186,10 +192,10 @@
     </section>
 
     <div class="shelves">
-      <button class="shelf" onclick="setShelf('promo')"><strong>🔥 Promotions</strong><span>Réductions repérées</span></button>
-      <button class="shelf" onclick="setShelf('best')"><strong>⭐ Meilleures ventes</strong><span>Les plus demandés</span></button>
-      <button class="shelf" onclick="setShelf('new')"><strong>✨ Nouveautés</strong><span>Arrivages récents</span></button>
-      <button class="shelf" onclick="setShelf('reco')"><strong>🎯 Recommandés</strong><span>Sélection Nexo</span></button>
+      <button class="shelf" onclick="setShelf('promo')"><strong>Promotions</strong><span>Réductions repérées</span></button>
+      <button class="shelf" onclick="setShelf('best')"><strong>Meilleures ventes</strong><span>Les plus demandés</span></button>
+      <button class="shelf" onclick="setShelf('new')"><strong>Nouveautés</strong><span>Arrivages récents</span></button>
+      <button class="shelf" onclick="setShelf('reco')"><strong>Recommandés</strong><span>Sélection Nexo</span></button>
     </div>
 
     <div class="layout">
@@ -257,7 +263,7 @@
   <footer>
     <div class="footer-inner">
       <div><strong>Nexo Market</strong> — Comparateur avec liens partenaires (certains liens peuvent être affiliés).</div>
-      <div>Catalogue : 1 400 articles · Flux optionnel <code>./prices.json</code>.</div>
+      <div>Catalogue : 1 400 articles · Flux <code>./prices.json</code>.</div>
     </div>
   </footer>
 
@@ -311,19 +317,99 @@
       "Outdoor": ["Tentes", "Sacs de couchage", "Chaussures de randonnée", "Lampes frontales", "Camping", "Gourdes", "Accessoires de randonnée"]
     };
 
-    const BRANDS = ["LEGO", "Sony", "Samsung", "Apple", "Nike", "Adidas", "Salomon", "Dyson", "Bosch", "Philips", "ASUS", "Xiaomi", "Decathlon", "Makita"];
-    const TOTAL_ITEMS = 1400;
-    const PAGE_SIZE = 36;
+    const BRANDS_BY_CAT = {
+      "LEGO": ["LEGO"],
+      "Jouets": ["Playmobil", "Mattel", "Hasbro", "VTech", "Ravensburger"],
+      "Jeux vidéo": ["Sony", "Microsoft", "Nintendo", "Logitech", "Razer", "Corsair"],
+      "Sport": ["Decathlon", "Wilson", "Babolat", "Adidas", "Nike", "Domyos"],
+      "Running": ["Salomon", "Asics", "Nike", "Hoka", "Garmin", "Saucony"],
+      "Mode": ["Nike", "Adidas", "Puma", "Asics", "New Balance", "Levi's"],
+      "Maison": ["Dyson", "Bosch", "Philips", "Rowenta", "Moulinex", "LG"],
+      "Décoration": ["IKEA", "Maisons du Monde", "Philips", "Kave Home", "Atmosphera"],
+      "Informatique": ["ASUS", "Apple", "HP", "Lenovo", "Samsung", "Logitech"],
+      "Téléphones": ["Apple", "Samsung", "Xiaomi", "Google", "Anker", "Spigen"],
+      "Audio": ["Apple", "Sony", "JBL", "Bose", "Sennheiser", "Marshall"],
+      "Photo et vidéo": ["Canon", "Sony", "Nikon", "DJI", "GoPro", "SanDisk"],
+      "Automobile": ["Michelin", "Bosch", "Black+Decker", "Norauto", "Osram"],
+      "Moto et vélo": ["Decathlon", "Rockrider", "Shimano", "Giro", "Kryptonite"],
+      "Beauté": ["Dyson", "GHD", "Babyliss", "Braun", "Philips", "Remington"],
+      "Cuisine": ["Tefal", "Seb", "WMF", "De'Longhi", "Moulinex", "Zwilling"],
+      "Jardin": ["Gardena", "Bosch", "Weber", "Kärcher", "Fiskars", "Intex"],
+      "Bricolage": ["Makita", "Bosch", "DeWalt", "Ryobi", "Stanley", "Facom"],
+      "Animaux": ["Royal Canin", "Trixie", "Zolux", "Ferplast", "KONG"],
+      "Bébé et enfant": ["Cybex", "Bébé Confort", "Chicco", "Joie", "Maxi-Cosi", "VTech"],
+      "Fournitures scolaires": ["Eastpak", "Clairefontaine", "BIC", "Casio", "Oxford", "Maped"],
+      "Loisirs": ["Samsonite", "Delsey", "Asmodee", "Ravensburger", "Hachette"],
+      "Outdoor": ["Quechua", "Salomon", "The North Face", "Petzl", "Garmin", "Coleman"]
+    };
+    const BRANDS = [...new Set(Object.values(BRANDS_BY_CAT).flat())].sort();
 
-    function makeSvg(title, sub, hue) {
+    const PRICE_RANGES = {
+      "LEGO": [29, 249], "Jouets": [15, 95], "Jeux vidéo": [39, 549],
+      "Sport": [12, 149], "Running": [25, 190], "Mode": [19, 179],
+      "Maison": [35, 699], "Décoration": [19, 349], "Informatique": [49, 1499],
+      "Téléphones": [19, 1299], "Audio": [29, 399], "Photo et vidéo": [39, 1299],
+      "Automobile": [12, 149], "Moto et vélo": [29, 1199], "Beauté": [19, 449],
+      "Cuisine": [15, 299], "Jardin": [19, 599], "Bricolage": [15, 349],
+      "Animaux": [12, 119], "Bébé et enfant": [19, 599], "Fournitures scolaires": [5, 89],
+      "Loisirs": [9, 149], "Outdoor": [19, 399]
+    };
+
+    const COLOR_SETS = {
+      "Téléphones": [
+        { name: "Noir Sidéral", hex: "#1e293b", hue: 220 },
+        { name: "Titane Naturel", hex: "#94a3b8", hue: 210 },
+        { name: "Bleu Alpin", hex: "#2563eb", hue: 215 },
+        { name: "Blanc", hex: "#f1f5f9", hue: 200 }
+      ],
+      "Mode": [
+        { name: "Noir", hex: "#0f172a", hue: 220 },
+        { name: "Blanc", hex: "#e2e8f0", hue: 200 },
+        { name: "Rouge", hex: "#dc2626", hue: 0 },
+        { name: "Bleu Marine", hex: "#1e3a8a", hue: 225 }
+      ],
+      "Running": [
+        { name: "Noir / Neon", hex: "#0f172a", hue: 220 },
+        { name: "Bleu", hex: "#0284c7", hue: 200 },
+        { name: "Orange", hex: "#ea580c", hue: 24 }
+      ],
+      "default": [
+        { name: "Standard", hex: "#334155", hue: 215 },
+        { name: "Sombre", hex: "#0f172a", hue: 230 },
+        { name: "Clair", hex: "#cbd5e1", hue: 205 }
+      ]
+    };
+
+    function makeProductView(title, sub, colorName, hue, angleLabel) {
       const esc = s => String(s).replace(/[<>&"]/g, "");
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320">
-        <rect width="480" height="320" fill="hsl(${hue}, 45%, 18%)"/>
-        <rect x="24" y="24" width="432" height="272" rx="18" fill="hsl(${hue}, 40%, 26%)" stroke="hsl(${hue}, 80%, 65%)" stroke-opacity="0.35"/>
-        <text x="240" y="145" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="22" font-weight="700">${esc(title).slice(0, 28)}</text>
-        <text x="240" y="182" text-anchor="middle" fill="#facc15" font-family="Arial,sans-serif" font-size="15">${esc(sub).slice(0, 34)}</text>
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="hsl(${hue}, 45%, 18%)"/>
+            <stop offset="100%" stop-color="hsl(${(hue + 25) % 360}, 45%, 30%)"/>
+          </linearGradient>
+        </defs>
+        <rect width="480" height="320" fill="url(#g)"/>
+        <rect x="24" y="24" width="432" height="272" rx="18" fill="rgba(255,255,255,0.06)" stroke="rgba(250,204,21,0.35)"/>
+        <text x="240" y="128" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="22" font-weight="700">${esc(title).slice(0, 26)}</text>
+        <text x="240" y="162" text-anchor="middle" fill="#facc15" font-family="Arial,sans-serif" font-size="15" font-weight="700">${esc(sub).slice(0, 32)}</text>
+        <text x="240" y="198" text-anchor="middle" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="13">${esc(colorName)} · ${esc(angleLabel)}</text>
       </svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function estimatePrice(cat, sub, i) {
+      if (sub.toLowerCase().includes("iphone")) return 899 + (i % 4) * 100;
+      if (sub.toLowerCase().includes("ps5")) return 499;
+      if (sub.toLowerCase().includes("airpods")) return 149 + (i % 2) * 100;
+      const [min, max] = PRICE_RANGES[cat] || [19, 199];
+      const step = ((i * 17) % 100) / 100;
+      return Number((min + step * (max - min)).toFixed(2));
+    }
+
+    function merchantEstimatedPrice(basePrice, mIdx) {
+      const factors = [0.97, 1.00, 0.99, 1.02, 1.01, 0.98, 1.00, 1.03, 1.02, 1.00, 1.04, 0.99];
+      return Number((basePrice * factors[mIdx % factors.length]).toFixed(2));
     }
 
     function pickMerchants(cat, i) {
@@ -335,30 +421,30 @@
       return [pool[i % pool.length], pool[(i + 1) % pool.length], pool[(i + 2) % pool.length], pool[(i + 3) % pool.length]];
     }
 
+    const TOTAL_ITEMS = 1400;
+    const PAGE_SIZE = 36;
     const cats = Object.keys(TAXONOMY);
+
     const CATALOG = Array.from({ length: TOTAL_ITEMS }, (_, i) => {
       const id = i + 1;
       const cat = cats[i % cats.length];
       const subs = TAXONOMY[cat];
       const sub = subs[Math.floor(i / cats.length) % subs.length];
-      const brand = cat === "LEGO" ? "LEGO" : BRANDS[(i * 7 + cat.length) % BRANDS.length];
-      const edition = ["Pro", "2026", "Édition Essentielle", "Max", "Compact", "Plus"][i % 6];
-      const title = `${sub} — ${brand} ${edition} #${id}`;
-      const basePrice = Number((14.9 + ((i * 37.5) % 880)).toFixed(2));
+      const catBrands = BRANDS_BY_CAT[cat] || ["Sélection"];
+      const brand = cat === "LEGO" ? "LEGO" : catBrands[(i * 3) % catBrands.length];
+      const title = sub.toLowerCase().includes(brand.toLowerCase()) ? `${sub} #${id}` : `${sub} ${brand} #${id}`;
       const badge = i % 5 === 0 ? "promo" : i % 7 === 0 ? "new" : i % 3 === 0 ? "best" : "";
-      const oldPrice = badge === "promo" ? Number((basePrice * 1.25).toFixed(2)) : null;
-      const hue = (i * 29) % 360;
-      const imgs = [
-        makeSvg(sub, brand, hue),
-        makeSvg(title, "Vue alternative (démo)", (hue + 35) % 360)
-      ];
+      const colors = COLOR_SETS[cat] || COLOR_SETS.default;
+      const estPrice = estimatePrice(cat, sub, i);
       return {
         id, cat, sub, brand, title,
-        desc: `${sub} pensé pour un usage quotidien : fiabilité, finition soignée et compatibilité étendue (${brand}).`,
-        price: basePrice,
-        oldPrice,
+        desc: `${title} — redirection directe vers nos marchands partenaires.`,
+        price: estPrice,
+        isVerifiedPrice: false,
         badge,
-        imgs,
+        colors,
+        colorIdx: 0,
+        angleIdx: 0,
         merchants: pickMerchants(cat, i),
         livePrices: {},
         liveUrls: {},
@@ -370,13 +456,14 @@
       };
     });
 
-    const STORAGE_KEY = "nexo_cmp_v1";
+    const STORAGE_KEY = "nexo_cmp_v3";
     let state = (() => {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"favs":[]}'); }
       catch { return { favs: [] }; }
     })();
 
     let activeCat = "Toutes", activeSub = "Toutes", activeShelf = "", page = 1;
+    let modalProductId = null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -402,6 +489,7 @@
         if (!res.ok) return;
         const data = await res.json();
         const items = data?.items || {};
+        let synced = 0;
         for (const p of CATALOG) {
           const entry = items[String(p.id)];
           if (!entry || typeof entry !== "object") continue;
@@ -414,10 +502,16 @@
             }
             if (info.url) p.liveUrls[mId] = info.url;
           }
-          if (Number.isFinite(best)) p.price = best;
+          if (Number.isFinite(best)) {
+            p.price = best;
+            p.isVerifiedPrice = true;
+            synced++;
+          }
         }
-        document.getElementById("sync-status").textContent = "Prix : prices.json";
-        render();
+        if (synced > 0) {
+          document.getElementById("sync-status").textContent = `Prix : ${synced} vérifié(s)`;
+          render();
+        }
       } catch {}
     }
 
@@ -472,6 +566,14 @@
       return list;
     }
 
+    function setCardColor(id, cIdx) {
+      const p = CATALOG.find(x => x.id === id);
+      if (!p) return;
+      p.colorIdx = cIdx;
+      p.angleIdx = 0;
+      render();
+    }
+
     function render() {
       const items = filteredItems();
       const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -487,6 +589,13 @@
           : p.badge === "new" ? `<span class="tag new">Nouveau</span>`
           : p.badge === "best" ? `<span class="tag best">Meilleure vente</span>` : "";
 
+        const activeColor = p.colors[p.colorIdx] || p.colors[0];
+        const imgSrc = makeProductView(p.sub, p.brand, activeColor.name, activeColor.hue, "Face");
+
+        const dotsHtml = p.colors.map((c, idx) =>
+          `<button class="color-dot ${idx === p.colorIdx ? "active" : ""}" style="background:${c.hex};" title="${c.name}" onclick="setCardColor(${p.id}, ${idx})"></button>`
+        ).join("");
+
         const merchantsHtml = (p.merchants || ["amazon", "fnac", "cdiscount", "rakuten"]).map(id => {
           const m = MERCHANTS.find(x => x.id === id);
           return m
@@ -494,19 +603,19 @@
             : "";
         }).join("");
 
+        const priceLabel = `${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €`;
+
         return `
           <article class="card">
             ${tag}
             <button class="fav" onclick="toggleFav(${p.id})" aria-label="Favori">${fav ? "♥" : "♡"}</button>
-            <div class="thumb" onclick="openModal(${p.id})"><img src="${p.imgs[0]}" alt="${p.title}" loading="lazy" /></div>
+            <div class="thumb" onclick="openModal(${p.id})"><img src="${imgSrc}" alt="${p.title}" loading="lazy" /></div>
             <div class="body">
               <div class="meta">${p.cat} · ${p.brand} · ★ ${p.rating}</div>
               <div class="title" onclick="openModal(${p.id})">${p.title}</div>
+              <div class="color-dots">${dotsHtml} <span style="font-size:11px;color:var(--muted);">${activeColor.name}</span></div>
               <div class="desc">${p.desc}</div>
-              <div class="price-row">
-                <span class="price">${p.price.toFixed(2).replace(".", ",")} €</span>
-                ${p.oldPrice ? `<span class="old-price">${p.oldPrice.toFixed(2).replace(".", ",")} €</span>` : ""}
-              </div>
+              <div class="price-row"><span class="price">${priceLabel}</span></div>
               <div class="merchants">${merchantsHtml}</div>
               <button class="view" onclick="openModal(${p.id})">Comparer les 12 sites</button>
             </div>
@@ -531,7 +640,7 @@
         const p = CATALOG.find(x => x.id === id);
         if (!p) return "";
         return `<div class="row-item">
-          <div><strong>${p.title}</strong><br><span style="color:var(--muted);">${p.price.toFixed(2)} €</span></div>
+          <div><strong>${p.title}</strong><br><span style="color:var(--muted);">${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €</span></div>
           <a class="m-link" style="background:#b45309;" href="${merchantUrl(p, "amazon")}" target="_blank" rel="noopener noreferrer sponsored">Voir ↗</a>
         </div>`;
       }).join("") || "<p>Aucun favori.</p>";
@@ -539,13 +648,49 @@
     }
 
     function openModal(id) {
-      const p = CATALOG.find(x => x.id === id);
+      modalProductId = id;
+      renderModal();
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function setModalColor(cIdx) {
+      const p = CATALOG.find(x => x.id === modalProductId);
       if (!p) return;
-      const rows = MERCHANTS.map(m => {
+      p.colorIdx = cIdx;
+      p.angleIdx = 0;
+      renderModal();
+      render();
+    }
+
+    function turnModal(delta) {
+      const p = CATALOG.find(x => x.id === modalProductId);
+      if (!p) return;
+      p.angleIdx = (p.angleIdx + delta + 3) % 3;
+      renderModal();
+    }
+
+    function renderModal() {
+      const p = CATALOG.find(x => x.id === modalProductId);
+      if (!p) return;
+      const angles = ["Vue face", "Vue profil", "Vue arrière"];
+      const activeColor = p.colors[p.colorIdx] || p.colors[0];
+      const imgSrc = makeProductView(p.sub, p.brand, activeColor.name, activeColor.hue + p.angleIdx * 12, angles[p.angleIdx]);
+
+      const colorBtns = p.colors.map((c, idx) => `
+        <button onclick="setModalColor(${idx})"
+          style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:2px solid ${idx === p.colorIdx ? "#dc2626" : "#e2e8f0"};background:#fff;cursor:pointer;font-size:12px;font-weight:700;">
+          <span style="width:13px;height:13px;border-radius:50%;background:${c.hex};border:1px solid #cbd5e1;display:inline-block;"></span>
+          ${c.name}
+        </button>`).join("");
+
+      const rows = MERCHANTS.map((m, idx) => {
         const live = p.livePrices?.[m.id];
+        const priceTxt = typeof live === "number"
+          ? `${live.toFixed(2).replace(".", ",")} € (vérifié)`
+          : `~ ${merchantEstimatedPrice(p.price, idx).toFixed(2).replace(".", ",")} €`;
         return `<tr>
           <td><strong>${m.label}</strong></td>
-          <td>${typeof live === "number" ? live.toFixed(2).replace(".", ",") + " €" : "Voir sur le site"}</td>
+          <td>${priceTxt}</td>
           <td><a class="m-link" style="background:${m.color};" href="${merchantUrl(p, m.id)}" target="_blank" rel="noopener noreferrer sponsored">Ouvrir ↗</a></td>
         </tr>`;
       }).join("");
@@ -557,30 +702,23 @@
         </div>
         <div class="modal-grid">
           <div class="gallery">
-            <div class="gallery-main"><img id="main-img" src="${p.imgs[0]}" alt="${p.title}" /></div>
-            <div class="thumbs">${p.imgs.map(src => `<img src="${src}" onclick="document.getElementById('main-img').src='${src}'" />`).join("")}</div>
+            <div class="gallery-main">
+              <button class="turn-btn" style="left:8px;" onclick="turnModal(-1)" title="Tourner à gauche">◀</button>
+              <img src="${imgSrc}" alt="${p.title} - ${activeColor.name}" />
+              <button class="turn-btn" style="right:8px;" onclick="turnModal(1)" title="Tourner à droite">▶</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${colorBtns}</div>
+            <div style="font-size:11.5px;color:var(--muted);">Coloris : <strong>${activeColor.name}</strong> · ${angles[p.angleIdx]}</div>
           </div>
           <div>
-            <h2 style="margin:0 0 8px;">${p.title}</h2>
-            <div style="font-size:22px;font-weight:900;margin-bottom:8px;">${p.price.toFixed(2).replace(".", ",")} €</div>
-            <p style="color:var(--muted);">${p.desc}</p>
+            <h2 style="margin:0 0 6px;">${p.title}</h2>
+            <div style="font-size:20px;font-weight:900;margin-bottom:6px;">${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €</div>
+            <p style="color:var(--muted);font-size:13px;">${p.desc} Les tarifs avec <strong>~</strong> sont indicatifs ; vérifie le prix exact chez le marchand.</p>
             <table><thead><tr><th>Marchand</th><th>Tarif</th><th>Lien</th></tr></thead><tbody>${rows}</tbody></table>
             <h4 style="margin:16px 0 6px;">Avis clients (exemples)</h4>
             ${p.reviews.map(r => `<div style="border-top:1px solid var(--border);padding:8px 0;font-size:13px;"><strong>${r.author}</strong> — ★ ${r.note}/5<br>${r.text}</div>`).join("")}
           </div>
         </div>`;
-      document.getElementById("modal").classList.add("open");
-    }
-
-    function exportPricesJson() {
-      const items = {};
-      for (const p of CATALOG) items[String(p.id)] = {};
-      const payload = { updatedAt: new Date().toISOString(), currency: "EUR", items };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "prices.json";
-      a.click();
     }
 
     function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
