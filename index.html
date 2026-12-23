@@ -68,7 +68,6 @@
     .tag.best { background: #15803d; }
     .fav { position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; }
 
-    /* Pancarte nom à la place de la photo */
     .signboard {
       min-height: 155px;
       background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
@@ -94,17 +93,8 @@
       padding: 2px 9px;
       margin-bottom: 10px;
     }
-    .signboard-name {
-      font-size: 17px;
-      font-weight: 900;
-      line-height: 1.25;
-      word-break: break-word;
-    }
-    .signboard-sub {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      margin-top: 6px;
-    }
+    .signboard-name { font-size: 17px; font-weight: 900; line-height: 1.25; word-break: break-word; }
+    .signboard-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 6px; }
 
     .color-dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .color-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #e2e8f0; cursor: pointer; padding: 0; }
@@ -376,13 +366,46 @@
       return [pool[i % pool.length], pool[(i + 1) % pool.length], pool[(i + 2) % pool.length], pool[(i + 3) % pool.length]];
     }
 
+    const SUB_BRAND_MAP = [
+      ["iphone", "Apple"],
+      ["airpods", "Apple"],
+      ["ps5", "Sony"],
+      ["ps4", "Sony"],
+      ["xbox", "Microsoft"],
+      ["nintendo switch", "Nintendo"],
+      ["playmobil", "Playmobil"],
+      ["chaussures nike", "Nike"],
+      ["chaussures adidas", "Adidas"],
+      ["chaussures puma", "Puma"],
+      ["chaussures asics", "Asics"],
+      ["chaussures new balance", "New Balance"]
+    ];
+
+    function resolveBrand(cat, sub, i) {
+      if (cat === "LEGO") return "LEGO";
+      const low = sub.toLowerCase();
+      for (const [key, forcedBrand] of SUB_BRAND_MAP) {
+        if (low.includes(key)) return forcedBrand;
+      }
+      const catBrands = BRANDS_BY_CAT[cat] || ["Sélection"];
+      return catBrands[(i * 3) % catBrands.length];
+    }
+
+    function buildTitle(sub, brand, id) {
+      const lowSub = sub.toLowerCase();
+      const lowBrand = brand.toLowerCase();
+      if (lowSub.includes(lowBrand)) return `${sub} #${id}`;
+      const hasOtherBrand = SUB_BRAND_MAP.some(([, b]) => lowSub.includes(b.toLowerCase()));
+      if (hasOtherBrand) return `${sub.split(" ")[0]} ${brand} #${id}`;
+      return `${sub} ${brand} #${id}`;
+    }
+
     const TOTAL_ITEMS = 1400, PAGE_SIZE = 36, cats = Object.keys(TAXONOMY);
     const CATALOG = Array.from({ length: TOTAL_ITEMS }, (_, i) => {
       const id = i + 1, cat = cats[i % cats.length], subs = TAXONOMY[cat];
       const sub = subs[Math.floor(i / cats.length) % subs.length];
-      const catBrands = BRANDS_BY_CAT[cat] || ["Sélection"];
-      const brand = cat === "LEGO" ? "LEGO" : catBrands[(i * 3) % catBrands.length];
-      const title = sub.toLowerCase().includes(brand.toLowerCase()) ? `${sub} #${id}` : `${sub} ${brand} #${id}`;
+      const brand = resolveBrand(cat, sub, i);
+      const title = buildTitle(sub, brand, id);
       const badge = i % 5 === 0 ? "promo" : i % 7 === 0 ? "new" : i % 3 === 0 ? "best" : "";
       const colors = COLOR_SETS[cat] || COLOR_SETS.default;
       return {
@@ -394,7 +417,7 @@
       };
     });
 
-    const STORAGE_KEY = "nexo_cmp_v7";
+    const STORAGE_KEY = "nexo_cmp_v8";
     let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"favs":[]}'); } catch { return { favs: [] }; } })();
     let activeCat = "Toutes", activeSub = "Toutes", activeShelf = "", page = 1, modalProductId = null;
 
