@@ -1,29 +1,26 @@
 {
-  "updatedAt": "2026-12-23T00:00:00Z",
+  "updatedAt": "2026-12-23T00:32:34.816Z",
   "currency": "EUR",
   "items": {
-    "1": { "lego": { "price": 179.99, "inStock": true } },
-    "2": { "amazon": { "price": 24.99, "inStock": true } },
-    "3": { "fnac": { "price": 499.99, "inStock": true } },
-    "4": { "decathlon": { "price": 29.99, "inStock": true } },
-    "5": { "decathlon": { "price": 119.99, "inStock": true } },
-    "6": { "nike": { "price": 109.99, "inStock": true } },
-    "7": { "dyson": { "price": 429.00, "inStock": true } },
-    "8": { "amazon": { "price": 59.99, "inStock": true } },
-    "9": { "ldlc": { "price": 999.99, "inStock": true } },
-    "10": { "fnac": { "price": 909.00, "inStock": true } },
-    "11": { "boulanger": { "price": 179.00, "inStock": true } },
-    "12": { "darty": { "price": 649.00, "inStock": true } },
-    "13": { "amazon": { "price": 19.99, "inStock": true } },
-    "14": { "decathlon": { "price": 54.99, "inStock": true } },
-    "15": { "amazon": { "price": 79.99, "inStock": true } },
-    "16": { "amazon": { "price": 89.99, "inStock": true } },
-    "17": { "leroy": { "price": 129.00, "inStock": true } },
-    "18": { "leroy": { "price": 149.00, "inStock": true } },
-    "19": { "amazon": { "price": 29.99, "inStock": true } },
-    "20": { "amazon": { "price": 219.00, "inStock": true } },
-    "21": { "fnac": { "price": 39.99, "inStock": true } },
-    "22": { "fnac": { "price": 24.99, "inStock": true } },
-    "23": { "decathlon": { "price": 139.99, "inStock": true } }
+    "1": {
+      "lego": {
+        "url": "https://www.lego.com/fr-fr/product/60414",
+        "price": 79.99,
+        "inStock": true
+      }
+    },
+    "2": {
+      "lego": {
+        "url": "https://www.lego.com/fr-fr/product/42226",
+        "price": 179.99,
+        "inStock": true
+      }
+    },
+    "3": {},
+    "4": {},
+    "5": {},
+    "6": {},
+    "7": {},
+    "8": {}
   }
 }
