@@ -38,7 +38,7 @@
     .wrap { max-width: 1440px; margin: 0 auto; padding: 18px; }
     .hero { background: linear-gradient(125deg, #991b1b 0%, #14532d 55%, #0f172a 100%); color: #fff; border-radius: 18px; padding: 24px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
     .hero h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 32px); }
-    .hero p { margin: 0; color: #e2e8f0; max-width: 780px; font-size: 14px; }
+    .hero p { margin: 0; color: #e2e8f0; max-width: 820px; font-size: 14px; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn-gold { border: 0; background: #facc15; color: #0f172a; font-weight: 800; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
 
@@ -60,7 +60,7 @@
     .toolbar-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="number"] { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; background: #fff; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; position: relative; transition: transform 0.15s, box-shadow 0.15s; }
     .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
     .tag { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; color: #fff; background: var(--brand); }
@@ -69,7 +69,7 @@
     .fav { position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; }
 
     .signboard {
-      min-height: 155px;
+      min-height: 150px;
       background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
       display: flex;
@@ -77,7 +77,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 36px 14px 18px;
+      padding: 36px 14px 16px;
       cursor: pointer;
       border-bottom: 1px solid var(--border);
     }
@@ -102,7 +102,7 @@
     .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .price { font-size: 15.5px; font-weight: 900; color: var(--ink); }
-    .model-label { font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; text-align: right; }
+    .model-label { font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer; text-align: right; }
     .merchants { display: flex; flex-wrap: wrap; gap: 5px; }
     .m-link { color: #fff; padding: 5px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; }
     .view { border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 7px 10px; font-weight: 700; font-size: 12px; cursor: pointer; margin-top: auto; }
@@ -112,8 +112,8 @@
     .overlay.open { display: flex; justify-content: flex-end; }
     .overlay.center.open { justify-content: center; align-items: center; padding: 16px; }
     .drawer { width: min(440px, 100%); height: 100%; background: #fff; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
-    .modal { width: min(880px, 100%); max-height: 90vh; background: #fff; border-radius: 18px; padding: 22px; overflow-y: auto; }
-    .modal-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
+    .modal { width: min(900px, 100%); max-height: 90vh; background: #fff; border-radius: 18px; padding: 22px; overflow-y: auto; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
     .modal-signboard {
       min-height: 220px;
       background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
@@ -145,7 +145,7 @@
         <button type="submit">Chercher</button>
       </form>
       <div class="actions">
-        <span class="sync-pill" id="sync-status">Prix : estimés + ./prices.json</span>
+        <span class="sync-pill" id="sync-status">Prix : estimés · ./prices.json non chargé</span>
         <button class="btn" onclick="openFavs()">Favoris <span class="badge-count" id="fav-count">0</span></button>
       </div>
     </div>
@@ -157,7 +157,7 @@
     <section class="hero">
       <div>
         <h1>Comparateur Nexo Market</h1>
-        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories avec redirection directe vers 12 marchands partenaires.</p>
+        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories. Les prix et stocks sont marqués <em>Non vérifié</em> tant qu'ils ne figurent pas dans <code>./prices.json</code>.</p>
       </div>
       <div class="hero-actions">
         <button class="btn-gold" onclick="setShelf('promo')">Promos</button>
@@ -226,7 +226,10 @@
 
   <footer>
     <div class="footer-inner">
-      <div><strong>Nexo Market</strong> — En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.</div>
+      <div>
+        <strong>Nexo Market — Club Partenaires Amazon.fr</strong> — En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.
+        Certains liens vers des marchands partenaires peuvent être des liens affiliés.
+      </div>
       <div>Catalogue : 1 400 articles · Flux <code>./prices.json</code>.</div>
     </div>
   </footer>
@@ -248,10 +251,49 @@
       { id: "ldlc", label: "LDLC", color: "#4338ca", url: q => `https://www.ldlc.com/recherche/${q}/` }
     ];
 
+    const CATEGORY_MERCHANTS = {
+      "LEGO": ["lego", "amazon", "fnac", "cdiscount"],
+      "Jouets": ["amazon", "fnac", "cdiscount", "rakuten"],
+      "Jeux vidéo": ["ldlc", "amazon", "fnac", "boulanger", "cdiscount"],
+      "Sport": ["decathlon", "amazon", "rakuten"],
+      "Running": ["decathlon", "nike", "zalando", "amazon"],
+      "Mode": ["zalando", "nike", "amazon", "rakuten"],
+      "Maison": ["darty", "boulanger", "amazon", "cdiscount"],
+      "Décoration": ["amazon", "cdiscount", "rakuten"],
+      "Informatique": ["ldlc", "amazon", "fnac", "boulanger"],
+      "Téléphones": ["amazon", "fnac", "darty", "boulanger"],
+      "Audio": ["fnac", "darty", "boulanger", "amazon"],
+      "Photo et vidéo": ["fnac", "amazon", "boulanger"],
+      "Automobile": ["amazon", "cdiscount", "rakuten"],
+      "Moto et vélo": ["decathlon", "amazon", "rakuten"],
+      "Beauté": ["amazon", "rakuten"],
+      "Cuisine": ["darty", "boulanger", "amazon", "cdiscount"],
+      "Jardin": ["leroy", "amazon", "cdiscount", "rakuten"],
+      "Bricolage": ["leroy", "amazon", "cdiscount", "rakuten"],
+      "Animaux": ["amazon", "cdiscount", "rakuten"],
+      "Bébé et enfant": ["amazon", "fnac", "cdiscount"],
+      "Fournitures scolaires": ["amazon", "fnac", "cdiscount"],
+      "Loisirs": ["fnac", "amazon", "cdiscount", "rakuten"],
+      "Outdoor": ["decathlon", "amazon", "rakuten"]
+    };
+
+    function pickMerchants(cat) {
+      return CATEGORY_MERCHANTS[cat] || ["amazon", "fnac", "cdiscount"];
+    }
+
     function merchantUrl(product, id) {
       if (product.liveUrls?.[id]) return product.liveUrls[id];
       const m = MERCHANTS.find(x => x.id === id);
-      return m ? m.url(encodeURIComponent(product.title)) : "#";
+      const query = encodeURIComponent(id === "lego" ? product.sub : product.title);
+      return m ? m.url(query) : "#";
+    }
+
+    function getStockState(product, merchantId) {
+      const liveStock = product.liveStock?.[merchantId];
+      const livePrice = product.livePrices?.[merchantId];
+      if (liveStock === false) return "out";
+      if (liveStock === true || typeof livePrice === "number") return "in";
+      return "unknown";
     }
 
     const TAXONOMY = {
@@ -315,56 +357,12 @@
     };
 
     const COLOR_SETS = {
-      "LEGO": [
-        { name: "Modèle Standard", hex: "#eab308" },
-        { name: "Édition Collector", hex: "#1e293b" },
-        { name: "Boîte + Notice", hex: "#dc2626" }
-      ],
-      "Téléphones": [
-        { name: "Noir Sidéral", hex: "#1e293b" },
-        { name: "Titane Naturel", hex: "#94a3b8" },
-        { name: "Bleu Alpin", hex: "#2563eb" },
-        { name: "Blanc", hex: "#f1f5f9" }
-      ],
-      "Mode": [
-        { name: "Noir", hex: "#0f172a" },
-        { name: "Blanc", hex: "#e2e8f0" },
-        { name: "Rouge", hex: "#dc2626" },
-        { name: "Bleu Marine", hex: "#1e3a8a" }
-      ],
-      "Running": [
-        { name: "Noir / Neon", hex: "#0f172a" },
-        { name: "Bleu", hex: "#0284c7" },
-        { name: "Orange", hex: "#ea580c" }
-      ],
-      "default": [
-        { name: "Standard", hex: "#334155" },
-        { name: "Sombre", hex: "#0f172a" },
-        { name: "Clair", hex: "#cbd5e1" }
-      ]
+      "LEGO": [{ name: "Modèle Standard", hex: "#eab308" }, { name: "Édition Collector", hex: "#1e293b" }, { name: "Boîte + Notice", hex: "#dc2626" }],
+      "Téléphones": [{ name: "Noir Sidéral", hex: "#1e293b" }, { name: "Titane Naturel", hex: "#94a3b8" }, { name: "Bleu Alpin", hex: "#2563eb" }, { name: "Blanc", hex: "#f1f5f9" }],
+      "Mode": [{ name: "Noir", hex: "#0f172a" }, { name: "Blanc", hex: "#e2e8f0" }, { name: "Rouge", hex: "#dc2626" }, { name: "Bleu Marine", hex: "#1e3a8a" }],
+      "Running": [{ name: "Noir / Neon", hex: "#0f172a" }, { name: "Bleu", hex: "#0284c7" }, { name: "Orange", hex: "#ea580c" }],
+      "default": [{ name: "Standard", hex: "#334155" }, { name: "Sombre", hex: "#0f172a" }, { name: "Clair", hex: "#cbd5e1" }]
     };
-
-    function estimatePrice(cat, sub, i) {
-      if (sub.toLowerCase().includes("iphone")) return 899 + (i % 4) * 100;
-      if (sub.toLowerCase().includes("ps5")) return 499;
-      if (sub.toLowerCase().includes("airpods")) return 149 + (i % 2) * 100;
-      const [min, max] = PRICE_RANGES[cat] || [19, 199];
-      return Number((min + (((i * 17) % 100) / 100) * (max - min)).toFixed(2));
-    }
-
-    function merchantEstimatedPrice(basePrice, mIdx) {
-      const factors = [0.97, 1.00, 0.99, 1.02, 1.01, 0.98, 1.00, 1.03, 1.02, 1.00, 1.04, 0.99];
-      return Number((basePrice * factors[mIdx % factors.length]).toFixed(2));
-    }
-
-    function pickMerchants(cat, i) {
-      if (cat === "LEGO") return ["lego", "amazon", "fnac", "cdiscount"];
-      if (cat === "Mode" || cat === "Running") return ["nike", "zalando", "decathlon", "amazon"];
-      if (cat === "Informatique" || cat === "Jeux vidéo") return ["ldlc", "amazon", "fnac", "boulanger"];
-      if (cat === "Bricolage" || cat === "Jardin") return ["leroy", "amazon", "cdiscount", "rakuten"];
-      const pool = ["amazon", "fnac", "cdiscount", "darty", "boulanger", "rakuten"];
-      return [pool[i % pool.length], pool[(i + 1) % pool.length], pool[(i + 2) % pool.length], pool[(i + 3) % pool.length]];
-    }
 
     const SUB_BRAND_MAP = [
       ["iphone", "Apple"],
@@ -381,23 +379,40 @@
       ["chaussures new balance", "New Balance"]
     ];
 
+    function getForcedBrand(sub) {
+      const low = sub.toLowerCase();
+      for (const [key, b] of SUB_BRAND_MAP) {
+        if (low.includes(key)) return b;
+      }
+      return null;
+    }
+
     function resolveBrand(cat, sub, i) {
       if (cat === "LEGO") return "LEGO";
-      const low = sub.toLowerCase();
-      for (const [key, forcedBrand] of SUB_BRAND_MAP) {
-        if (low.includes(key)) return forcedBrand;
-      }
+      const forced = getForcedBrand(sub);
+      if (forced) return forced;
       const catBrands = BRANDS_BY_CAT[cat] || ["Sélection"];
       return catBrands[(i * 3) % catBrands.length];
     }
 
     function buildTitle(sub, brand, id) {
-      const lowSub = sub.toLowerCase();
-      const lowBrand = brand.toLowerCase();
-      if (lowSub.includes(lowBrand)) return `${sub} #${id}`;
-      const hasOtherBrand = SUB_BRAND_MAP.some(([, b]) => lowSub.includes(b.toLowerCase()));
-      if (hasOtherBrand) return `${sub.split(" ")[0]} ${brand} #${id}`;
+      const forced = getForcedBrand(sub);
+      if (forced) return `${sub} #${id}`;
+      if (sub.toLowerCase().includes(brand.toLowerCase())) return `${sub} #${id}`;
       return `${sub} ${brand} #${id}`;
+    }
+
+    function estimatePrice(cat, sub, i) {
+      if (sub.toLowerCase().includes("iphone")) return 899 + (i % 4) * 100;
+      if (sub.toLowerCase().includes("ps5")) return 499;
+      if (sub.toLowerCase().includes("airpods")) return 149 + (i % 2) * 100;
+      const [min, max] = PRICE_RANGES[cat] || [19, 199];
+      return Number((min + (((i * 17) % 100) / 100) * (max - min)).toFixed(2));
+    }
+
+    function merchantEstimatedPrice(basePrice, mIdx) {
+      const factors = [0.97, 1.00, 0.99, 1.02, 1.01, 0.98, 1.00, 1.03, 1.02, 1.00, 1.04, 0.99];
+      return Number((basePrice * factors[mIdx % factors.length]).toFixed(2));
     }
 
     const TOTAL_ITEMS = 1400, PAGE_SIZE = 36, cats = Object.keys(TAXONOMY);
@@ -412,12 +427,11 @@
         id, cat, sub, brand, title,
         desc: `${title} — redirection directe vers nos marchands partenaires.`,
         price: estimatePrice(cat, sub, i), isVerifiedPrice: false, badge, colors,
-        colorIdx: 0, merchants: pickMerchants(cat, i),
-        livePrices: {}, liveStock: {}, liveUrls: {}
+        colorIdx: 0, livePrices: {}, liveStock: {}, liveUrls: {}
       };
     });
 
-    const STORAGE_KEY = "nexo_cmp_v8";
+    const STORAGE_KEY = "nexo_cmp_v9";
     let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"favs":[]}'); } catch { return { favs: [] }; } })();
     let activeCat = "Toutes", activeSub = "Toutes", activeShelf = "", page = 1, modalProductId = null;
 
@@ -498,11 +512,15 @@
         const tag = p.badge === "promo" ? `<span class="tag">Promo</span>` : p.badge === "new" ? `<span class="tag new">Nouveau</span>` : p.badge === "best" ? `<span class="tag best">Meilleure vente</span>` : "";
         const activeColor = p.colors[p.colorIdx] || p.colors[0];
         const dotsHtml = p.colors.map((c, idx) => `<button class="color-dot ${idx === p.colorIdx ? "active" : ""}" style="background:${c.hex};" title="${c.name}" onclick="setCardColor(${p.id}, ${idx})"></button>`).join("");
-        const merchantsHtml = (p.merchants || ["amazon", "fnac", "cdiscount", "rakuten"]).map(id => {
+        const merchantsHtml = pickMerchants(p.cat).map(id => {
           const m = MERCHANTS.find(x => x.id === id);
           if (!m) return "";
-          const out = p.liveStock?.[id] === false;
-          return `<a class="m-link" style="${out ? "background:#64748b;opacity:0.75;" : `background:${m.color};`}" href="${merchantUrl(p, id)}" target="_blank" rel="noopener noreferrer sponsored">${out ? `${m.label} (Rupture)` : `${m.label} ↗`}</a>`;
+          const stock = getStockState(p, id);
+          if (stock === "out") {
+            return `<span class="m-link" style="background:#64748b;opacity:0.75;cursor:not-allowed;">${m.label} · Rupture</span>`;
+          }
+          const suffix = stock === "in" ? "En stock ↗" : "Vérifier ↗";
+          return `<a class="m-link" style="background:${m.color};" href="${merchantUrl(p, id)}" target="_blank" rel="noopener noreferrer sponsored">${m.label} · ${suffix}</a>`;
         }).join("");
         const priceLabel = `${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €`;
         return `
@@ -521,7 +539,7 @@
                 <span class="model-label" onclick="openModal(${p.id})">${p.sub}</span>
               </div>
               <div class="merchants">${merchantsHtml}</div>
-              <button class="view" onclick="openModal(${p.id})">Comparer les 12 sites</button>
+              <button class="view" onclick="openModal(${p.id})">Comparer les marchands</button>
             </div>
           </article>`;
       }).join("") || `<p>Aucun produit ne correspond aux filtres.</p>`;
@@ -550,11 +568,26 @@
       if (!p) return;
       const activeColor = p.colors[p.colorIdx] || p.colors[0];
       const colorBtns = p.colors.map((c, idx) => `<button onclick="setModalColor(${idx})" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:2px solid ${idx === p.colorIdx ? "#dc2626" : "#e2e8f0"};background:#fff;cursor:pointer;font-size:12px;font-weight:700;"><span style="width:13px;height:13px;border-radius:50%;background:${c.hex};border:1px solid #cbd5e1;display:inline-block;"></span>${c.name}</button>`).join("");
-      const rows = MERCHANTS.map((m, idx) => {
-        const live = p.livePrices?.[m.id], inStock = p.liveStock?.[m.id];
-        const stockBadge = inStock === false ? `<span style="color:#dc2626;font-weight:800;font-size:11px;margin-left:6px;">● Rupture de stock</span>` : inStock === true ? `<span style="color:#15803d;font-weight:800;font-size:11px;margin-left:6px;">● En stock</span>` : "";
-        const priceTxt = typeof live === "number" ? `${live.toFixed(2).replace(".", ",")} € (vérifié)` : `~ ${merchantEstimatedPrice(p.price, idx).toFixed(2).replace(".", ",")} €`;
-        return `<tr><td><strong>${m.label}</strong>${stockBadge}</td><td>${priceTxt}</td><td><a class="m-link" style="${inStock === false ? "background:#64748b;opacity:0.75;" : `background:${m.color};`}" href="${merchantUrl(p, m.id)}" target="_blank" rel="noopener noreferrer sponsored">${inStock === false ? "Indisponible ↗" : "Ouvrir ↗"}</a></td></tr>`;
+      const rows = pickMerchants(p.cat).map((mId, idx) => {
+        const m = MERCHANTS.find(x => x.id === mId);
+        if (!m) return "";
+        const live = p.livePrices?.[m.id];
+        const stock = getStockState(p, m.id);
+        const stockBadge =
+          stock === "out"
+            ? `<span style="color:#dc2626;font-weight:800;font-size:11px;margin-left:6px;">● Rupture de stock</span>`
+            : stock === "in"
+              ? `<span style="color:#15803d;font-weight:800;font-size:11px;margin-left:6px;">● En stock</span>`
+              : `<span style="color:#64748b;font-weight:700;font-size:11px;margin-left:6px;">● Non vérifié</span>`;
+        const priceTxt =
+          typeof live === "number"
+            ? `${live.toFixed(2).replace(".", ",")} € (vérifié)`
+            : `~ ${merchantEstimatedPrice(p.price, idx).toFixed(2).replace(".", ",")} € (estimé)`;
+        const actionHtml =
+          stock === "out"
+            ? `<span class="m-link" style="background:#64748b;opacity:0.75;cursor:not-allowed;">Rupture</span>`
+            : `<a class="m-link" style="background:${m.color};" href="${merchantUrl(p, m.id)}" target="_blank" rel="noopener noreferrer sponsored">Ouvrir ↗</a>`;
+        return `<tr><td><strong>${m.label}</strong>${stockBadge}</td><td>${priceTxt}</td><td>${actionHtml}</td></tr>`;
       }).join("");
       document.getElementById("modal-body").innerHTML = `
         <div style="display:flex;justify-content:space-between;margin-bottom:12px;"><strong>${p.cat} · ${p.sub}</strong><button class="view" onclick="closeModal()">Fermer</button></div>
