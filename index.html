@@ -118,11 +118,9 @@
     }
     .color-dot.active { border-color: #dc2626; transform: scale(1.12); }
     .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .meta { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .title { font-size: 13.5px; font-weight: 800; cursor: pointer; }
-    .desc { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
+    .price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: auto; }
     .price { font-size: 15.5px; font-weight: 900; color: var(--ink); }
+    .model-label { font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; text-align: right; }
     .merchants { display: flex; flex-wrap: wrap; gap: 5px; }
     .m-link {
       color: #fff; padding: 5px 7px; border-radius: 7px;
@@ -181,7 +179,7 @@
     <section class="hero">
       <div>
         <h1>Comparateur Nexo Market</h1>
-        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories avec redirection directe vers 12 marchands partenaires. Les prix affichés sur la carte sont indicatifs (~) ; clique sur un article pour comparer les 12 marchands, voir les ruptures de stock, changer de coloris et tourner la vue.</p>
+        <p><strong id="kpi-count">0</strong> articles répartis sur 23 catégories avec redirection directe vers 12 marchands partenaires. Les prix sur la carte sont indicatifs (~) ; clique sur un article pour comparer les 12 marchands, voir les ruptures de stock, changer de variante et tourner la vue.</p>
       </div>
       <div class="hero-actions">
         <button class="btn-gold" onclick="setShelf('promo')">Promos</button>
@@ -263,7 +261,7 @@
   <footer>
     <div class="footer-inner">
       <div><strong>Nexo Market</strong> — Comparateur avec liens partenaires (certains liens peuvent être affiliés).</div>
-      <div>Catalogue : 1 400 articles · Flux <code>./prices.json</code>.</div>
+      <div>Catalogue : 1 400 articles · Flux <code>./prices.json</code> &amp; <code>./images.json</code>.</div>
     </div>
   </footer>
 
@@ -356,6 +354,11 @@
     };
 
     const COLOR_SETS = {
+      "LEGO": [
+        { name: "Modèle Standard", hex: "#eab308", hue: 48 },
+        { name: "Édition Collector", hex: "#1e293b", hue: 220 },
+        { name: "Boîte + Notice", hex: "#dc2626", hue: 0 }
+      ],
       "Téléphones": [
         { name: "Noir Sidéral", hex: "#1e293b", hue: 220 },
         { name: "Titane Naturel", hex: "#94a3b8", hue: 210 },
@@ -380,7 +383,33 @@
       ]
     };
 
-    function makeProductView(title, sub, colorName, hue, angleLabel) {
+    // Repli local optionnel (complété par ./images.json)
+    const CUSTOM_IMAGES = {
+      "Salomon": {
+        "Noir / Neon": ["images/salomon-noir-face.jpg", "images/salomon-noir-profil.jpg", "images/salomon-noir-dos.jpg"],
+        "Bleu": ["images/salomon-bleu-face.jpg", "images/salomon-bleu-profil.jpg", "images/salomon-bleu-dos.jpg"],
+        "Orange": ["images/salomon-orange-face.jpg", "images/salomon-orange-profil.jpg", "images/salomon-orange-dos.jpg"]
+      }
+    };
+
+    let EXTERNAL_IMAGES = { byId: {}, bySub: {}, byBrand: {} };
+
+    async function loadImagesJson() {
+      try {
+        const res = await fetch("./images.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        EXTERNAL_IMAGES = {
+          byId: data?.byId || {},
+          bySub: data?.bySub || {},
+          byBrand: data?.byBrand || {}
+        };
+        render();
+        if (modalProductId !== null) renderModal();
+      } catch {}
+    }
+
+    function makeSvgFallback(title, sub, colorName, hue, angleLabel) {
       const esc = s => String(s).replace(/[<>&"]/g, "");
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320">
         <defs>
@@ -391,11 +420,28 @@
         </defs>
         <rect width="480" height="320" fill="url(#g)"/>
         <rect x="24" y="24" width="432" height="272" rx="18" fill="rgba(255,255,255,0.06)" stroke="rgba(250,204,21,0.35)"/>
-        <text x="240" y="128" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="22" font-weight="700">${esc(title).slice(0, 26)}</text>
-        <text x="240" y="162" text-anchor="middle" fill="#facc15" font-family="Arial,sans-serif" font-size="15" font-weight="700">${esc(sub).slice(0, 32)}</text>
-        <text x="240" y="198" text-anchor="middle" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="13">${esc(colorName)} · ${esc(angleLabel)}</text>
+        <text x="240" y="136" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-size="24" font-weight="700">${esc(sub).slice(0, 26)}</text>
+        <text x="240" y="172" text-anchor="middle" fill="#facc15" font-family="Arial,sans-serif" font-size="15" font-weight="700">${esc(title).slice(0, 32)}</text>
+        <text x="240" y="206" text-anchor="middle" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="13">${esc(colorName)} · ${esc(angleLabel)}</text>
       </svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function resolveProductImage(product, colorName, angleIdx, angleLabel) {
+      const sources = [
+        EXTERNAL_IMAGES.byId?.[String(product.id)]?.[colorName],
+        EXTERNAL_IMAGES.bySub?.[product.sub]?.[colorName],
+        EXTERNAL_IMAGES.byBrand?.[product.brand]?.[colorName],
+        CUSTOM_IMAGES?.[product.sub]?.[colorName],
+        CUSTOM_IMAGES?.[product.brand]?.[colorName]
+      ];
+      for (const list of sources) {
+        if (Array.isArray(list) && list.length) {
+          return list[angleIdx % list.length];
+        }
+      }
+      const activeColor = product.colors[product.colorIdx] || product.colors[0];
+      return makeSvgFallback(product.brand, product.sub, colorName, activeColor.hue + angleIdx * 12, angleLabel);
     }
 
     function estimatePrice(cat, sub, i) {
@@ -457,7 +503,7 @@
       };
     });
 
-    const STORAGE_KEY = "nexo_cmp_v4";
+    const STORAGE_KEY = "nexo_cmp_v5";
     let state = (() => {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"favs":[]}'); }
       catch { return { favs: [] }; }
@@ -482,6 +528,7 @@
       saveState();
       render();
       loadPricesJson();
+      loadImagesJson();
     }
 
     async function loadPricesJson() {
@@ -566,7 +613,7 @@
       if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
       else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
       else if (sort === "new") list.sort((a, b) => b.id - a.id);
-      else if (sort === "alpha") list.sort((a, b) => a.title.localeCompare(b.title, "fr"));
+      else if (sort === "alpha") list.sort((a, b) => a.sub.localeCompare(b.sub, "fr"));
       return list;
     }
 
@@ -594,7 +641,7 @@
           : p.badge === "best" ? `<span class="tag best">Meilleure vente</span>` : "";
 
         const activeColor = p.colors[p.colorIdx] || p.colors[0];
-        const imgSrc = makeProductView(p.sub, p.brand, activeColor.name, activeColor.hue, "Face");
+        const imgSrc = resolveProductImage(p, activeColor.name, 0, "Face");
 
         const dotsHtml = p.colors.map((c, idx) =>
           `<button class="color-dot ${idx === p.colorIdx ? "active" : ""}" style="background:${c.hex};" title="${c.name}" onclick="setCardColor(${p.id}, ${idx})"></button>`
@@ -615,13 +662,13 @@
           <article class="card">
             ${tag}
             <button class="fav" onclick="toggleFav(${p.id})" aria-label="Favori">${fav ? "♥" : "♡"}</button>
-            <div class="thumb" onclick="openModal(${p.id})"><img src="${imgSrc}" alt="${p.title}" loading="lazy" /></div>
+            <div class="thumb" onclick="openModal(${p.id})"><img src="${imgSrc}" alt="${p.sub}" onerror="this.onerror=null;this.src=makeSvgFallback('${p.brand.replace(/'/g,"")}','${p.sub.replace(/'/g,"")}','${activeColor.name.replace(/'/g,"")}',${activeColor.hue},'Face');" /></div>
             <div class="body">
-              <div class="meta">${p.cat} · ${p.brand} · ★ ${p.rating}</div>
-              <div class="title" onclick="openModal(${p.id})">${p.title}</div>
               <div class="color-dots">${dotsHtml} <span style="font-size:11px;color:var(--muted);">${activeColor.name}</span></div>
-              <div class="desc">${p.desc}</div>
-              <div class="price-row"><span class="price">${priceLabel}</span></div>
+              <div class="price-row">
+                <span class="price">${priceLabel}</span>
+                <span class="model-label" onclick="openModal(${p.id})">${p.sub}</span>
+              </div>
               <div class="merchants">${merchantsHtml}</div>
               <button class="view" onclick="openModal(${p.id})">Comparer les 12 sites</button>
             </div>
@@ -646,7 +693,7 @@
         const p = CATALOG.find(x => x.id === id);
         if (!p) return "";
         return `<div class="row-item">
-          <div><strong>${p.title}</strong><br><span style="color:var(--muted);">${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €</span></div>
+          <div><strong>${p.sub}</strong><br><span style="color:var(--muted);">${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €</span></div>
           <a class="m-link" style="background:#b45309;" href="${merchantUrl(p, "amazon")}" target="_blank" rel="noopener noreferrer sponsored">Voir ↗</a>
         </div>`;
       }).join("") || "<p>Aucun favori.</p>";
@@ -680,7 +727,7 @@
       if (!p) return;
       const angles = ["Vue face", "Vue profil", "Vue arrière"];
       const activeColor = p.colors[p.colorIdx] || p.colors[0];
-      const imgSrc = makeProductView(p.sub, p.brand, activeColor.name, activeColor.hue + p.angleIdx * 12, angles[p.angleIdx]);
+      const imgSrc = resolveProductImage(p, activeColor.name, p.angleIdx, angles[p.angleIdx]);
 
       const colorBtns = p.colors.map((c, idx) => `
         <button onclick="setModalColor(${idx})"
@@ -718,14 +765,14 @@
           <div class="gallery">
             <div class="gallery-main">
               <button class="turn-btn" style="left:8px;" onclick="turnModal(-1)" title="Tourner à gauche">◀</button>
-              <img src="${imgSrc}" alt="${p.title} - ${activeColor.name}" />
+              <img src="${imgSrc}" alt="${p.sub} - ${activeColor.name}" onerror="this.onerror=null;this.src=makeSvgFallback('${p.brand.replace(/'/g,"")}','${p.sub.replace(/'/g,"")}','${activeColor.name.replace(/'/g,"")}',${activeColor.hue + p.angleIdx * 12},'${angles[p.angleIdx]}');" />
               <button class="turn-btn" style="right:8px;" onclick="turnModal(1)" title="Tourner à droite">▶</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">${colorBtns}</div>
-            <div style="font-size:11.5px;color:var(--muted);">Coloris : <strong>${activeColor.name}</strong> · ${angles[p.angleIdx]}</div>
+            <div style="font-size:11.5px;color:var(--muted);">Variante : <strong>${activeColor.name}</strong> · ${angles[p.angleIdx]}</div>
           </div>
           <div>
-            <h2 style="margin:0 0 6px;">${p.title}</h2>
+            <h2 style="margin:0 0 6px;">${p.sub}</h2>
             <div style="font-size:20px;font-weight:900;margin-bottom:6px;">${p.isVerifiedPrice ? "" : "~ "}${p.price.toFixed(2).replace(".", ",")} €</div>
             <p style="color:var(--muted);font-size:13px;">${p.desc} Les tarifs avec <strong>~</strong> sont indicatifs ; vérifie le prix exact chez le marchand.</p>
             <table><thead><tr><th>Marchand</th><th>Tarif</th><th>Lien</th></tr></thead><tbody>${rows}</tbody></table>
